@@ -3,777 +3,661 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKT · SKB 유무선 결합 요금 계산기</title>
+  <title>SKT · SK브로드밴드 유무선 결합 요금 계산기</title>
   <style>
     :root {
       --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
+      --card: #ffffff;
       --text: #1e293b;
-      --text-sub: #64748b;
+      --muted: #64748b;
       --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-soft: #eff6ff;
-      --green: #059669;
-      --green-soft: #ecfdf5;
-      --accent: #ea580c;
-      --danger: #dc2626;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-      --radius: 16px;
+      --primary: #3b5bdb;
+      --primary-soft: #edf2ff;
+      --accent: #0ca678;
+      --accent-soft: #e6fcf5;
+      --warn-soft: #fff9db;
+      --warn-text: #9c6500;
+      --danger: #e03131;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
-
     body.dark {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-soft: #273449;
+      --bg: #111827;
+      --card: #1f2937;
       --text: #f1f5f9;
-      --text-sub: #94a3b8;
-      --border: #334155;
+      --muted: #94a3b8;
+      --border: #374151;
       --primary: #60a5fa;
       --primary-soft: #1e3a8a;
-      --green: #34d399;
-      --green-soft: #064e3b;
-      --accent: #fb923c;
+      --accent: #34d399;
+      --accent-soft: #064e3b;
+      --warn-soft: #422006;
+      --warn-text: #fde68a;
       --danger: #f87171;
-      --shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
       padding-bottom: 110px;
-      transition: background-color 0.25s, color 0.25s;
+      transition: background 0.2s, color 0.2s;
     }
-
     .container {
-      max-width: 480px;
+      max-width: 540px;
       margin: 0 auto;
       padding: 14px;
     }
-
-    /* Header */
-    .header {
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
-      padding: 4px 2px;
     }
-
-    .header-title h1 {
+    header h1 {
+      font-size: 18px;
       margin: 0;
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
+      font-weight: 700;
     }
-
-    .header-title p {
+    header p {
       margin: 2px 0 0;
       font-size: 12px;
-      color: var(--text-sub);
+      color: var(--muted);
     }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      background: var(--surface);
+    .btn-icon {
       border: 1px solid var(--border);
+      background: var(--card);
       color: var(--text);
-      border-radius: 10px;
-      padding: 8px 11px;
+      border-radius: 20px;
+      padding: 7px 12px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: var(--shadow);
+      white-space: nowrap;
     }
-
-    /* Card */
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
     .card-title {
       font-size: 15px;
       font-weight: 700;
+      margin: 0 0 10px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 6px;
     }
-
     .badge {
       font-size: 11px;
-      font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
       background: var(--primary-soft);
       color: var(--primary);
+      font-weight: 600;
     }
-
     .badge-green {
-      background: var(--green-soft);
-      color: var(--green);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
-
-    /* Controls */
-    label.field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-sub);
-      margin-bottom: 6px;
-    }
-
-    select, input[type="number"] {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 500;
-      outline: none;
-    }
-
-    select:focus {
-      border-color: var(--primary);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    /* Tabs / Chips */
-    .chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .chip {
-      padding: 7px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text-sub);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .chip.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    /* Mobile Line Card */
     .line-box {
-      background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
+      background: rgba(148, 163, 184, 0.04);
     }
-
-    .line-top {
+    .line-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
-    }
-
-    .line-name {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
     }
-
     .remove-btn {
-      background: transparent;
+      background: none;
       border: none;
       color: var(--danger);
       font-size: 12px;
-      font-weight: 600;
       cursor: pointer;
-      padding: 4px 6px;
+      font-weight: 600;
     }
-
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+    }
     .toggle-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .toggle-label {
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .toggle-sub {
-      font-size: 11px;
-      color: var(--text-sub);
-    }
-
-    /* Switch */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #cbd5e1;
-      transition: .2s;
-      border-radius: 26px;
-    }
-
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 20px;
-      width: 20px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: .2s;
-      border-radius: 50%;
-    }
-
-    input:checked + .slider {
-      background-color: var(--green);
-    }
-
-    input:checked + .slider:before {
-      transform: translateX(20px);
-    }
-
-    .plan-benefit {
-      margin-top: 6px;
-      font-size: 11.5px;
-      color: var(--primary);
-      background: var(--primary-soft);
-      padding: 6px 9px;
+      font-size: 12px;
+      margin: 8px 0 4px;
+      padding: 6px 8px;
       border-radius: 8px;
-      font-weight: 500;
+      background: rgba(148, 163, 184, 0.08);
     }
-
-    .line-price-summary {
+    .line-discount-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 8px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .add-line-btn {
-      width: 100%;
-      min-height: 44px;
-      border-radius: 12px;
-      border: 1.5px dashed var(--primary);
+      font-size: 12px;
+      margin: 4px 0 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
       background: var(--primary-soft);
       color: var(--primary);
-      font-size: 14px;
       font-weight: 700;
+    }
+    .plan-detail-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .plan-detail-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .plan-detail-row:last-child { margin-bottom: 0; }
+    .plan-detail-k {
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .plan-detail-v {
+      text-align: right;
+      font-weight: 600;
+    }
+    .benefit-pill {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .btn-add {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
     }
-
-    /* Visual Comparison Bar */
-    .compare-box {
-      background: var(--surface-soft);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .bar-row {
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       margin-bottom: 10px;
     }
-
-    .bar-row:last-child {
-      margin-bottom: 0;
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
     }
-
-    .bar-meta {
+    .seg-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .info-notice {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .guide-toggle {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .guide-body {
+      display: none;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .guide-body.open { display: block; }
+    .guide-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .guide-item:last-child { border-bottom: none; }
+    .bar-wrap { margin-top: 8px; }
+    .bar-row { margin-bottom: 8px; }
+    .bar-label {
       display: flex;
       justify-content: space-between;
       font-size: 12px;
-      font-weight: 600;
       margin-bottom: 4px;
     }
-
     .bar-track {
+      width: 100%;
       height: 12px;
       background: var(--border);
       border-radius: 999px;
       overflow: hidden;
     }
-
     .bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.35s ease;
+      transition: width 0.3s ease;
     }
-
-    .bar-before {
-      background: #94a3b8;
+    .breakdown-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.04);
     }
-
-    .bar-after {
-      background: var(--green);
+    .breakdown-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
-
-    /* Breakdown list */
-    .summary-row {
+    .breakdown-row {
       display: flex;
       justify-content: space-between;
-      font-size: 13.5px;
-      padding: 6px 0;
+      font-size: 13px;
+      padding: 4px 0;
     }
-
-    .summary-row.discount {
-      color: var(--green);
-      font-weight: 600;
+    .breakdown-row.total {
+      border-top: 1px dashed var(--border);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 800;
+      color: var(--accent);
     }
-
-    .summary-divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 8px 0;
-    }
-
-    .total-highlight {
-      background: var(--green-soft);
-      border: 1px solid var(--green);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       margin-top: 10px;
     }
-
-    .total-highlight .label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--green);
+    .stat-box {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.07);
     }
-
-    .total-highlight .val {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--green);
-    }
-
-    .notice-text {
-      font-size: 11px;
-      color: var(--text-sub);
-      margin-top: 8px;
-      line-height: 1.45;
-    }
-
-    /* Sticky Bottom Bar */
+    .stat-box .k { font-size: 11px; color: var(--muted); }
+    .stat-box .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
     .sticky-bar {
       position: fixed;
-      bottom: 0;
       left: 0;
       right: 0;
-      background: var(--surface);
+      bottom: 0;
+      background: var(--card);
       border-top: 1px solid var(--border);
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
-      z-index: 100;
-    }
-
-    .sticky-inner {
-      max-width: 480px;
-      margin: 0 auto;
       padding: 10px 14px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      z-index: 50;
+    }
+    .sticky-inner {
+      max-width: 540px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-
-    .sticky-price .small {
-      font-size: 11px;
-      color: var(--text-sub);
-      text-decoration: line-through;
-    }
-
-    .sticky-price .big {
+    .final-price {
       font-size: 19px;
       font-weight: 800;
       color: var(--primary);
     }
-
-    .sticky-price .save {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--green);
-    }
-
-    .copy-btn {
-      min-height: 46px;
-      padding: 0 18px;
-      border-radius: 12px;
-      border: none;
+    .btn-copy {
       background: var(--primary);
-      color: #ffffff;
-      font-size: 14px;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
-
-    /* Toast */
     .toast {
       position: fixed;
-      top: 16px;
+      bottom: 80px;
       left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: #1e293b;
+      transform: translateX(-50%);
+      background: #111827;
       color: #fff;
-      padding: 10px 18px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s;
-      z-index: 999;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: opacity 0.25s;
+      z-index: 100;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast">고객 안내용 견적이 복사되었습니다!</div>
-
   <div class="container">
-    <!-- Header -->
-    <div class="header">
-      <div class="header-title">
-        <h1>SKT·SKB 결합 요금 계산기</h1>
-        <p>모바일 현장 상담용 · 부가세 포함</p>
+    <header>
+      <div>
+        <h1>SKT · SKB 유무선 요금 계산기</h1>
+        <p>통합요금제(베스트·라이트) · 선택약정 · 유무선 결합</p>
       </div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="toggleDarkMode()" id="darkBtn">🌙 눈보호</button>
-        <button class="icon-btn" onclick="resetAll()">↺ 초기화</button>
-      </div>
-    </div>
+      <button class="btn-icon" id="themeBtn" onclick="toggleTheme()">🌙 눈보호</button>
+    </header>
 
-    <!-- 1. 유선 상품 선택 -->
+    <!-- 1. 무선 회선 -->
     <div class="card">
-      <div class="card-header">
-        <div class="card-title">🏠 SK브로드밴드 유선 구성</div>
-        <span class="badge">3년 약정</span>
+      <div class="card-title">
+        <span>📱 SKT 휴대폰 회선 & 상세 혜택</span>
+        <span class="badge" id="lineCountBadge">1회선</span>
       </div>
-
-      <div class="grid-2" style="margin-bottom: 10px;">
-        <div>
-          <label class="field-label">인터넷 속도 (Wi-Fi 포함)</label>
-          <select id="internetSelect" onchange="calculate()">
-            <option value="none">미가입 (무선만)</option>
-            <option value="100m">광랜 100M (23,100원)</option>
-            <option value="500m" selected>기가라이트 500M (34,100원)</option>
-            <option value="1g">기가 1G (39,600원)</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label">B tv 채널</label>
-          <select id="tvSelect" onchange="calculate()">
-            <option value="0">미가입</option>
-            <option value="17600">이코노미 (17,600원)</option>
-            <option value="20900" selected>스탠다드 (20,900원)</option>
-            <option value="24200">ALL (24,200원)</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="settopWrap">
-        <label class="field-label">셋톱박스 임대료 (선택)</label>
-        <select id="settopSelect" onchange="calculate()">
-          <option value="0">포함 안 함 / 별도</option>
-          <option value="4400" selected>Smart 3 / 기본형 (+4,400원)</option>
-          <option value="6600">AI / 사운드바 등 (+6,600원)</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- 2. 결합 상품 선택 -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">🔗 유무선 결합 유형</div>
-        <span class="badge badge-green" id="bundleBadge">요즘가족결합</span>
-      </div>
-
-      <div class="chip-group" id="bundleChips">
-        <button class="chip active" onclick="setBundle('yojum')">요즘가족결합</button>
-        <button class="chip" onclick="setBundle('ongajok')">온가족할인</button>
-        <button class="chip" onclick="setBundle('altteul')">알뜰한 결합</button>
-        <button class="chip" onclick="setBundle('none')">미결합</button>
-      </div>
-
-      <!-- 요즘가족결합 옵션 -->
-      <div id="yojumOptions">
-        <label class="field-label">휴대폰 결합 할인 배분 방식</label>
-        <select id="yojumDistSelect" onchange="calculate()">
-          <option value="split">가족 회선별 균등 나누기</option>
-          <option value="focus">대표자(1번 회선) 몰아주기</option>
-        </select>
-      </div>
-
-      <!-- 온가족할인 옵션 -->
-      <div id="ongajokOptions" style="display:none;">
-        <label class="field-label">가족 합산 가입 연수 (휴대폰 + 인터넷)</label>
-        <select id="ongajokYears" onchange="calculate()">
-          <option value="under10">10년 미만 (인터넷 10% / 휴대폰 0%)</option>
-          <option value="10to20">10년 이상 ~ 20년 미만 (인터넷 20% / 휴대폰 0%)</option>
-          <option value="20to30">20년 이상 ~ 30년 미만 (인터넷 30% / 휴대폰 10%)</option>
-          <option value="over30" selected>30년 이상 (인터넷 50% / 휴대폰 30%)</option>
-        </select>
-        <div class="notice-text">※ 2025.09 이후 신규 재결합 시 인터넷 실사용 연수 기준이 별도 적용될 수 있습니다.</div>
-      </div>
-
-      <!-- 알뜰한 결합 옵션 -->
-      <div id="altteulOptions" style="display:none;">
-        <div class="notice-text" style="margin-top:0;">
-          ※ SKT망 알뜰폰 1회선 + SKB 인터넷/TV 동일 명의 결합 기준 (인터넷 4,400~13,200원 + TV 1,100원 + 알뜰폰 4,400원 할인)
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. SKT 모바일 회선 구성 -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">📱 SKT 휴대폰 회선 (<span id="lineCountText">1</span>/5)</div>
-        <span class="badge">선택약정 지원</span>
-      </div>
-
       <div id="linesContainer"></div>
-
-      <button class="add-line-btn" id="addLineBtn" onclick="addLine()">+ 가족 휴대폰 회선 추가</button>
+      <button class="btn-add" id="addLineBtn" onclick="addLine()">+ 가족 회선 추가 (최대 5회선)</button>
     </div>
 
-    <!-- 4. 한눈에 보는 할인 비교 결과 -->
+    <!-- 무선 요금제 상담 가이드 -->
     <div class="card">
-      <div class="card-header">
-        <div class="card-title">📊 결합 전 vs 결합 후 요금 비교</div>
-      </div>
-
-      <div class="compare-box">
-        <div class="bar-row">
-          <div class="bar-meta">
-            <span>할인 전 정상 요금</span>
-            <span id="beforeBarVal">0원</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill bar-before" id="beforeBar" style="width: 100%;"></div>
-          </div>
+      <button class="guide-toggle" onclick="toggleGuide()">
+        <span>📖 고객 안내용 무선 요금제 핵심 가이드</span>
+        <span id="guideArrow" style="font-size:12px; color:var(--muted);">펼치기 ▼</span>
+      </button>
+      <div class="guide-body" id="guideBody">
+        <div class="guide-item">
+          <strong>1. 5G · LTE 통합요금제(베스트·라이트)란?</strong><br>
+          단말기 종류(5G/LTE)와 무관하게 데이터 사용량 기준으로 고를 수 있으며, 가입자의 연령(청소년·청년·만 65세 이상)에 따라 추가 데이터·통화 혜택이 별도 신청 없이 자동 적용됩니다.
         </div>
-        <div class="bar-row">
-          <div class="bar-meta">
-            <span style="color:var(--green);">약정 + 유무선 결합 후</span>
-            <span style="color:var(--green);" id="afterBarVal">0원</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill bar-after" id="afterBar" style="width: 70%;"></div>
-          </div>
+        <div class="guide-item">
+          <strong>2. 데이터 소진 후 속도(QoS) 체감 안내</strong><br>
+          • <strong>5Mbps</strong>: 유튜브 1080p 고화질 시청 및 웹서핑 쾌적<br>
+          • <strong>1Mbps</strong>: 카톡, 네이버 검색, 유튜브 480p 일반 화질 무난<br>
+          • <strong>400kbps</strong>: 카톡 메시지, 텍스트 위주 검색 가능 (안심데이터)
+        </div>
+        <div class="guide-item">
+          <strong>3. 연령대별 전용/자동 혜택 요약</strong><br>
+          • <strong>자녀(만 12세 이하)</strong>: ZEM 플랜 가입 시 T청소년안심서비스·국제전화/해외SMS 발신금지 무료 자동 적용<br>
+          • <strong>청소년(만 18세 이하)</strong>: 동일 요금제 가입 시 기본·공유 데이터 자동 확대<br>
+          • <strong>청년(만 19~34세)</strong>: 데이터 자동 추가 + 커피·영화·로밍 50% 할인 혜택<br>
+          • <strong>어르신(만 65세 이상)</strong>: 라이트 39·45 등에서 데이터·영상통화 확대 및 소진 후 속도 최대 1Mbps 상향
         </div>
       </div>
+    </div>
 
-      <div class="summary-row">
-        <span>유선 정상 요금 (인터넷+TV+셋톱)</span>
-        <span id="sumWiredBefore">0원</span>
+    <!-- 2. 유선 상품 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🌐 SK브로드밴드 유선 (3년 약정)</span>
       </div>
-      <div class="summary-row">
-        <span>무선 정상 요금 (휴대폰 합계)</span>
-        <span id="sumMobileBefore">0원</span>
-      </div>
-      <hr class="summary-divider" />
-      <div class="summary-row discount">
-        <span>선택약정 할인 (25%)</span>
-        <span id="sumSelectDiscount">0원</span>
-      </div>
-      <div class="summary-row discount">
-        <span>유선 결합 할인 (인터넷+B tv)</span>
-        <span id="sumWiredDiscount">0원</span>
-      </div>
-      <div class="summary-row discount">
-        <span>무선 결합 할인 (휴대폰)</span>
-        <span id="sumMobileDiscount">0원</span>
-      </div>
-
-      <div class="total-highlight">
+      <div class="grid-2">
         <div>
-          <div class="label">최종 월 예상 납부액</div>
-          <div style="font-size:11.5px; color:var(--green);" id="savings36Text">36개월 누적 0원 절약</div>
+          <label>인터넷 속도</label>
+          <select id="internetSelect" onchange="calculate()">
+            <option value="0" data-name="미가입">미가입 (0원)</option>
+            <option value="22000" data-name="광랜 100M">100M (22,000원)</option>
+            <option value="33000" data-name="기가라이트 500M" selected>500M (33,000원)</option>
+            <option value="38500" data-name="기가 1G">1G (38,500원)</option>
+          </select>
         </div>
-        <div class="val" id="finalMonthlyTotal">0원</div>
+        <div>
+          <label>B tv 요금제</label>
+          <select id="tvSelect" onchange="calculate()">
+            <option value="0" data-name="미가입">미가입 (0원)</option>
+            <option value="9900" data-name="B tv 이코노미">이코노미 (9,900원)</option>
+            <option value="13200" data-name="B tv 스탠다드" selected>스탠다드 (13,200원)</option>
+            <option value="17600" data-name="B tv ALL">ALL (17,600원)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>셋톱박스 임대료</label>
+          <select id="stbSelect" onchange="calculate()">
+            <option value="0">미포함 (0원)</option>
+            <option value="4400" selected>일반 셋톱 (4,400원)</option>
+            <option value="6600">스마트3 / AI (6,600원)</option>
+          </select>
+        </div>
+        <div>
+          <label>WiFi 공유기 임대료</label>
+          <select id="wifiSelect" onchange="calculate()">
+            <option value="0" selected>미포함 / 자가 (0원)</option>
+            <option value="1100">기가 WiFi (1,100원)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 결합 유형 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🔗 유무선 결합 할인 선택</span>
+      </div>
+      <div class="seg-group">
+        <button class="seg-btn active" data-bundle="yojeum" onclick="setBundle('yojeum')">요즘가족결합</button>
+        <button class="seg-btn" data-bundle="altteul" onclick="setBundle('altteul')">알뜰한 결합</button>
       </div>
 
-      <div class="notice-text">
-        • 모든 금액은 부가세(10%) 포함, 3년 약정 기준 안내용 추정치입니다.<br>
-        • 제휴카드, 복지할인, 단말기 할부금은 제외된 순수 통신요금 기준입니다.
+      <div id="yojeumOpt">
+        <label>휴대폰 할인 배분 방식</label>
+        <select id="distMode" onchange="calculate()">
+          <option value="even">회선별 균등 할인</option>
+          <option value="focus">대표 1회선 몰아주기</option>
+        </select>
+        <div class="info-notice">
+          • <strong>요즘가족결합</strong>: 인터넷+휴대폰(1~5회선) 결합 시 인터넷(4,400~13,200원)·B tv(1,100원)·휴대폰(3,500~24,000원) 할인.<br>
+          • <em>참고: 기존 'T끼리 온가족할인'은 신규 가입이 종료되어 현행 결합 기준으로 계산됩니다.</em>
+        </div>
+      </div>
+
+      <div id="altteulOpt" style="display:none;">
+        <div class="info-notice">
+          • <strong>알뜰한 결합</strong>: SKT망 알뜰폰 1회선 + SKB 인터넷/B tv 동일 명의 결합 시 인터넷(4,400~13,200원) 및 B tv(1,100원) 정액 할인이 적용됩니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 결과 비교 및 세부 할인 내역 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 결합 전 vs 결합 후 비교</span>
+        <span class="badge badge-green" id="saveBadge">월 0원 절약</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-row">
+          <div class="bar-label">
+            <span>할인 전 정상가 합계</span>
+            <strong id="beforeTotalTxt">0원</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="beforeBar" style="width:100%; background:#94a3b8;"></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">
+            <span>할인 후 최종 월 납부액</span>
+            <strong id="afterTotalTxt" style="color:var(--primary);">0원</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="afterBar" style="width:70%; background:var(--primary);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="breakdown-box">
+        <div class="breakdown-title">💡 월 할인 세부 내역</div>
+        <div class="breakdown-row">
+          <span>선택약정 25% 할인 (무선)</span>
+          <strong id="contractDiscTxt">-0원</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>인터넷 결합 할인</span>
+          <strong id="inetDiscTxt">-0원</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>B tv 결합 할인</span>
+          <strong id="tvDiscTxt">-0원</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>휴대폰 결합 할인 (<span id="distLabel">균등</span>)</span>
+          <strong id="mobileDiscTxt">-0원</strong>
+        </div>
+        <div class="breakdown-row total">
+          <span>월 총 할인액 합계</span>
+          <span id="totalDiscountTxt">-0원</span>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="k">유선 최종 요금</div>
+          <div class="v" id="wiredFinalTxt">0원</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">무선 최종 요금</div>
+          <div class="v" id="wirelessFinalTxt">0원</div>
+        </div>
+        <div class="stat-box" style="grid-column: span 2;">
+          <div class="k">36개월 누적 절약 금액 (선약 + 결합)</div>
+          <div class="v" style="color:var(--accent);" id="save36Txt">0원</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 하단 고정 요약 바 -->
+  <!-- 하단 고정 바 -->
   <div class="sticky-bar">
     <div class="sticky-inner">
-      <div class="sticky-price">
-        <div class="small" id="stickyBefore">0원</div>
-        <div class="big" id="stickyAfter">월 0원</div>
-        <div class="save" id="stickySave">월 0원 할인</div>
+      <div>
+        <div style="font-size:11px; color:var(--muted);">월 최종 납부 예상액 (VAT 포함)</div>
+        <div class="final-price" id="stickyFinalTxt">0원</div>
       </div>
-      <button class="copy-btn" onclick="copyEstimate()">📋 고객 견적 복사</button>
+      <button class="btn-copy" onclick="copyQuote()">📋 견적 복사</button>
     </div>
   </div>
 
+  <div class="toast" id="toast">고객 안내용 견적이 복사되었습니다!</div>
+
   <script>
-    const PLANS = [
-      // 자녀 (만 12세 이하)
-      { id: 'zem_smart', group: 'child', name: 'ZEM 플랜 스마트', price: 19800, data: '1.5GB + 400Kbps', benefit: '만 12세 이하 · 망내 지정 2회선 무료' },
-      { id: 'zem_best', group: 'child', name: 'ZEM 플랜 베스트', price: 26000, data: '3GB + 400Kbps', benefit: '만 12세 이하 · ZEM 앱 데이터 무료' },
-      { id: 'zem_perfect', group: 'child', name: 'ZEM 플랜 퍼펙트', price: 36000, data: '6GB + 400Kbps', benefit: '만 12세 이하 · 안심 데이터 무제한' },
-
-      // 통합 라이트 & 베스트 (청년/청소년/어르신/일반 공용)
-      { id: 'light_39', group: 'common', name: '라이트 39', price: 39000, data: '6GB + 400Kbps',
-        youthNote: '청년 자동 7GB 확대', teenNote: '청소년 자동 7.5GB 확대', seniorNote: '시니어 데이터 추가 + 통화/문자 확대' },
-      { id: 'light_45', group: 'common', name: '라이트 45', price: 45000, data: '8GB + 400Kbps',
-        youthNote: '청년 자동 10GB 확대', teenNote: '청소년 자동 10.5GB 확대', seniorNote: '시니어 데이터 추가 + 속도 상향' },
-      { id: 'light_49', group: 'common', name: '라이트 49', price: 49000, data: '11GB + 400Kbps',
-        youthNote: '청년 자동 15GB 확대', teenNote: '청소년 자동 15GB 확대', seniorNote: '기본 데이터 11GB 제공' },
-      { id: 'light_55', group: 'common', name: '라이트 55', price: 55000, data: '15GB + 1Mbps',
-        youthNote: '청년 자동 21GB 확대', teenNote: '청소년 자동 21GB 확대', seniorNote: '15GB + 1Mbps 무제한' },
-      { id: 'light_59', group: 'common', name: '라이트 59', price: 59000, data: '24GB + 1Mbps',
-        youthNote: '청년 자동 36GB 확대', teenNote: '청소년 자동 36GB 확대', seniorNote: '24GB + 1Mbps 무제한' },
-      { id: 'light_59_13', group: 'common', name: '라이트 59 (13GB업)', price: 62000, data: '37GB + 1Mbps',
-        youthNote: '청년 자동 51GB 확대', teenNote: '청소년 자동 51GB 확대' },
-      { id: 'light_59_30', group: 'common', name: '라이트 59 (30GB업)', price: 64000, data: '54GB + 1Mbps',
-        youthNote: '청년 자동 72GB 확대', teenNote: '청소년 자동 72GB 확대' },
-      { id: 'light_69', group: 'common', name: '라이트 69', price: 69000, data: '110GB + 5Mbps',
-        youthNote: '청년 자동 160GB 확대', teenNote: '청소년 공유 데이터 확대' },
-      { id: 'light_79', group: 'common', name: '라이트 79', price: 79000, data: '250GB + 5Mbps',
-        youthNote: '청년 공유/데이터 추가', teenNote: '청소년 공유 데이터 확대' },
-      { id: 'best_89', group: 'common', name: '베스트 89', price: 89000, data: '완전 무제한 (공유 60GB)',
-        youthNote: '공유/테더링 80GB 확대 · OTT 50% 할인' },
-      { id: 'best_99', group: 'common', name: '베스트 99', price: 99000, data: '완전 무제한 (공유 80GB)',
-        youthNote: '공유/테더링 100GB 확대 · OTT 혜택' },
-      { id: 'best_109', group: 'common', name: '베스트 109', price: 109000, data: '완전 무제한 (공유 100GB)',
-        youthNote: '공유/테더링 120GB 확대 · 프리미엄 OTT' },
-      { id: 'best_pro', group: 'common', name: '베스트 Pro', price: 119000, data: '완전 무제한' },
-      { id: 'best_max', group: 'common', name: '베스트 Max', price: 129000, data: '완전 무제한' },
-
-      // 어르신 기존 유지용 참고 요금제
-      { id: 'senior_c', group: 'senior_old', name: '(구) 5G 시니어 C형', price: 42000, data: '8GB + 1Mbps', benefit: '만 65세 이상 기존 고객 참고용' },
-      { id: 'senior_b', group: 'senior_old', name: '(구) 5G 시니어 B형', price: 44000, data: '9GB + 1Mbps', benefit: '만 65세 이상 기존 고객 참고용' },
-      { id: 'senior_a', group: 'senior_old', name: '(구) 5G 시니어 A형', price: 45000, data: '10GB + 1Mbps', benefit: '만 65세 이상 기존 고객 참고용' }
-    ];
-
-    const INTERNET_DATA = {
-      none: { name: '미가입', price: 0, yojumDisc: 0 },
-      '100m': { name: '광랜 100M', price: 23100, yojumDisc: 4400 },
-      '500m': { name: '기가라이트 500M', price: 34100, yojumDisc: 11000 },
-      '1g': { name: '기가 1G', price: 39600, yojumDisc: 13200 }
+    const PLANS = {
+      child: [
+        { name: "ZEM 플랜 스마트", price: 19800, data: "1.5GB + 최대 400kbps", voice: "지정 2회선 무제한 + 그 외 60분 / 문자 기본", share: "공유 불가", note: "만 12세 이하 전용 · T청소년안심서비스 무료" },
+        { name: "ZEM 플랜 베스트", price: 26000, data: "3GB + 최대 400kbps", voice: "집/이동전화 무제한 (영상·부가 100분)", share: "기본 제공량 내 이용", note: "만 12세 이하 전용 · ZEM 앱 데이터 무료" },
+        { name: "ZEM 플랜 퍼펙트", price: 36000, data: "6GB + 최대 1Mbps", voice: "집/이동전화 무제한 (영상·부가 300분)", share: "기본 제공량 내 이용", note: "만 12세 이하 전용 · 1Mbps로 유튜브 480p 시청 가능" }
+      ],
+      teen: [
+        { name: "라이트 39 (청소년)", price: 39000, data: "7.5GB + 최대 400kbps (기본 6GB→1.5GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 데이터 자동 확대", note: "만 18세 이하 자동 혜택 · 데이터 추가 및 충전 지원" },
+        { name: "라이트 45 (청소년)", price: 45000, data: "10.5GB + 최대 400kbps (기본 8GB→2.5GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 데이터 자동 확대", note: "만 18세 이하 자동 혜택 · 중등/고등학생 실속형" },
+        { name: "라이트 55 (청소년)", price: 55000, data: "18GB+ + 최대 1Mbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 데이터 확대", note: "소진 후 1Mbps 속도제어 무제한" },
+        { name: "베스트 89 (청소년)", price: 89000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 80GB (일반 60GB→+20GB)", note: "만 18세 이하 테더링 20GB 추가 자동 적용" }
+      ],
+      youth: [
+        { name: "라이트 39 (청년)", price: 39000, data: "7GB + 최대 400kbps (기본 6GB→1GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "기본 제공량 내 이용", note: "만 19~34세 자동 혜택 · 커피/영화/로밍 50% 할인" },
+        { name: "라이트 45 (청년)", price: 45000, data: "10GB + 최대 400kbps (기본 8GB→2GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "기본 제공량 내 이용", note: "만 19~34세 자동 혜택 · 커피/영화/로밍 50% 할인" },
+        { name: "라이트 69 (청년)", price: 69000, data: "160GB + 최대 5Mbps (110GB→50GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 데이터 확대", note: "청년 대용량 특화 · 소진 후 5Mbps(고화질) 무제한" },
+        { name: "베스트 89 (청년)", price: 89000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 80GB (일반 60GB→+20GB)", note: "청년 테더링 +20GB · 커피/영화/로밍 50% 할인" },
+        { name: "베스트 109 (청년)", price: 109000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 120GB (일반 100GB→+20GB)", note: "VIP 멤버십 · 세컨드 디바이스 할인 혜택" }
+      ],
+      senior: [
+        { name: "라이트 39 (어르신)", price: 39000, data: "기본 6GB + 시니어 최대 1.5GB 추가 + 최대 1Mbps", voice: "집/이동전화 무제한 (영상·부가 300분)", share: "기본 제공량 내 이용", note: "만 65세 이상 자동 적용 · 소진 후 속도 1Mbps 상향" },
+        { name: "라이트 45 (어르신)", price: 45000, data: "10.5GB + 최대 1Mbps (기본 8GB→2.5GB 추가)", voice: "집/이동전화 무제한 (영상·부가 100분 추가)", share: "기본 제공량 내 이용", note: "만 65세 이상 자동 적용 · 음성/데이터 동시 확대" },
+        { name: "라이트 55 (어르신)", price: 55000, data: "15GB + 최대 1Mbps", voice: "집/이동전화 무제한 (영상·부가 300분)", share: "공유 4GB", note: "만 65세 이상 · 영상통화 및 데이터 넉넉한 구성" }
+      ],
+      general: [
+        { name: "라이트 39", price: 39000, data: "6GB + 최대 400kbps", voice: "집/이동전화 무제한 · 문자 기본", share: "기본 제공량 내 이용", note: "실속형 통합 요금제 (소진 후 안심데이터)" },
+        { name: "라이트 49", price: 49000, data: "11GB + 최대 400kbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 3GB", note: "중저가 통합 요금제 (데이터 충전 가능)" },
+        { name: "라이트 55", price: 55000, data: "15GB + 최대 1Mbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 4GB", note: "표준형 통합 요금제 (소진 후 1Mbps)" },
+        { name: "라이트 69", price: 69000, data: "110GB + 최대 5Mbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 48GB", note: "대용량 통합 요금제 (소진 후 5Mbps 고화질)" },
+        { name: "베스트 89", price: 89000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 60GB", note: "속도 제한 없는 완전 무제한 요금제" },
+        { name: "베스트 Pro (119)", price: 119000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 120GB", note: "생성형 AI 서비스 또는 OTT 구독 혜택 포함" },
+        { name: "베스트 Max (129)", price: 129000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 140GB", note: "생성형 AI Pro + 프리미엄 OTT 선택 혜택" }
+      ]
     };
 
-    const AGE_GROUPS = [
-      { id: 'general', label: '일반' },
-      { id: 'youth', label: '청년' },
-      { id: 'teen', label: '청소년' },
-      { id: 'child', label: '자녀(ZEM)' },
-      { id: 'senior', label: '어르신' }
-    ];
-
-    let bundleType = 'yojum';
     let lines = [
-      { id: 1, ageGroup: 'general', planId: 'light_59', selectContract: true }
+      { id: 1, group: "youth", planIdx: 2, contract25: true }
     ];
-    let nextLineId = 2;
+    let nextId = 2;
+    let bundleType = "yojeum";
 
-    function formatWon(num) {
-      return Math.round(num).toLocaleString('ko-KR') + '원';
+    function fmt(n) {
+      return Math.round(n).toLocaleString("ko-KR") + "원";
     }
 
-    function getFilteredPlans(ageGroup) {
-      if (ageGroup === 'child') {
-        return PLANS.filter(p => p.group === 'child' || p.id === 'light_39');
-      }
-      if (ageGroup === 'senior') {
-        return PLANS.filter(p => p.group === 'common' || p.group === 'senior_old');
-      }
-      return PLANS.filter(p => p.group === 'common');
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      const btn = document.getElementById("themeBtn");
+      btn.textContent = document.body.classList.contains("dark") ? "☀️ 일반모드" : "🌙 눈보호";
+    }
+
+    function toggleGuide() {
+      const body = document.getElementById("guideBody");
+      const arrow = document.getElementById("guideArrow");
+      body.classList.toggle("open");
+      arrow.textContent = body.classList.contains("open") ? "접기 ▲" : "펼치기 ▼";
     }
 
     function setBundle(type) {
       bundleType = type;
-      const labels = { yojum: '요즘가족결합', ongajok: '온가족할인', altteul: '알뜰한 결합', none: '미결합' };
-      document.getElementById('bundleBadge').textContent = labels[type];
-
-      const chips = document.querySelectorAll('#bundleChips .chip');
-      chips.forEach(c => c.classList.remove('active'));
-      const mapIdx = { yojum: 0, ongajok: 1, altteul: 2, none: 3 };
-      chips[mapIdx[type]].classList.add('active');
-
-      document.getElementById('yojumOptions').style.display = type === 'yojum' ? 'block' : 'none';
-      document.getElementById('ongajokOptions').style.display = type === 'ongajok' ? 'block' : 'none';
-      document.getElementById('altteulOptions').style.display = type === 'altteul' ? 'block' : 'none';
-
+      document.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.bundle === type);
+      });
+      document.getElementById("yojeumOpt").style.display = type === "yojeum" ? "block" : "none";
+      document.getElementById("altteulOpt").style.display = type === "altteul" ? "block" : "none";
       calculate();
     }
 
     function addLine() {
       if (lines.length >= 5) return;
-      lines.push({ id: nextLineId++, ageGroup: 'youth', planId: 'light_39', selectContract: true });
+      lines.push({ id: nextId++, group: "general", planIdx: 0, contract25: true });
       renderLines();
       calculate();
     }
@@ -785,273 +669,219 @@
       calculate();
     }
 
-    function setLineAge(id, ageGroup) {
+    function updateLine(id, field, val) {
       const line = lines.find(l => l.id === id);
       if (!line) return;
-      line.ageGroup = ageGroup;
-      const available = getFilteredPlans(ageGroup);
-      if (!available.some(p => p.id === line.planId)) {
-        line.planId = available[0].id;
+      if (field === "group") {
+        line.group = val;
+        line.planIdx = 0;
+        renderLines();
+      } else if (field === "planIdx") {
+        line.planIdx = parseInt(val, 10);
+        renderLines();
+      } else if (field === "contract25") {
+        line.contract25 = val;
+        renderLines();
       }
-      renderLines();
-      calculate();
-    }
-
-    function setLinePlan(id, planId) {
-      const line = lines.find(l => l.id === id);
-      if (!line) return;
-      line.planId = planId;
-      renderLines();
-      calculate();
-    }
-
-    function toggleSelectContract(id) {
-      const line = lines.find(l => l.id === id);
-      if (!line) return;
-      line.selectContract = !line.selectContract;
       calculate();
     }
 
     function renderLines() {
-      const container = document.getElementById('linesContainer');
-      container.innerHTML = '';
+      const container = document.getElementById("linesContainer");
+      container.innerHTML = "";
+      lines.forEach((l, idx) => {
+        const planList = PLANS[l.group];
+        const currentPlan = planList[l.planIdx] || planList[0];
+        const afterContract = l.contract25 ? currentPlan.price * 0.75 : currentPlan.price;
 
-      lines.forEach((line, idx) => {
-        const availablePlans = getFilteredPlans(line.ageGroup);
-        const currentPlan = PLANS.find(p => p.id === line.planId) || availablePlans[0];
-
-        let benefitText = currentPlan.data;
-        if (line.ageGroup === 'youth' && currentPlan.youthNote) benefitText += ' · ' + currentPlan.youthNote;
-        else if (line.ageGroup === 'teen' && currentPlan.teenNote) benefitText += ' · ' + currentPlan.teenNote;
-        else if (line.ageGroup === 'senior' && currentPlan.seniorNote) benefitText += ' · ' + currentPlan.seniorNote;
-        else if (currentPlan.benefit) benefitText += ' · ' + currentPlan.benefit;
-
-        const chipsHtml = AGE_GROUPS.map(ag =>
-          `<button class="chip ${line.ageGroup === ag.id ? 'active' : ''}" onclick="setLineAge(${line.id}, '${ag.id}')">${ag.label}</button>`
-        ).join('');
-
-        const optionsHtml = availablePlans.map(p =>
-          `<option value="${p.id}" ${p.id === line.planId ? 'selected' : ''}>${p.name} (${p.price.toLocaleString()}원)</option>`
-        ).join('');
-
-        const div = document.createElement('div');
-        div.className = 'line-box';
-        div.innerHTML = `
-          <div class="line-top">
-            <span class="line-name">회선 ${idx + 1} ${idx === 0 ? '(대표)' : ''}</span>
-            ${lines.length > 1 ? `<button class="remove-btn" onclick="removeLine(${line.id})">삭제 ✕</button>` : ''}
+        const box = document.createElement("div");
+        box.className = "line-box";
+        box.innerHTML = `
+          <div class="line-header">
+            <span>회선 ${idx + 1} ${idx === 0 ? "(대표)" : ""} · <span id="lineFinal_${l.id}">${fmt(afterContract)}</span>/월</span>
+            ${lines.length > 1 ? `<button class="remove-btn" onclick="removeLine(${l.id})">삭제</button>` : ""}
           </div>
-          <div class="chip-group">${chipsHtml}</div>
-          <select onchange="setLinePlan(${line.id}, this.value)">
-            ${optionsHtml}
-          </select>
-          <div class="plan-benefit">💡 ${benefitText}</div>
-          <div class="toggle-row">
+          <div class="grid-2">
             <div>
-              <div class="toggle-label">선택약정 25% 할인</div>
-              <div class="toggle-sub" id="lineSelectSub_${line.id}">월 -0원</div>
+              <label>연령대 / 유형</label>
+              <select onchange="updateLine(${l.id}, 'group', this.value)">
+                <option value="child" ${l.group === "child" ? "selected" : ""}>자녀 (만 12세 이하)</option>
+                <option value="teen" ${l.group === "teen" ? "selected" : ""}>청소년 (만 18세 이하)</option>
+                <option value="youth" ${l.group === "youth" ? "selected" : ""}>청년 (만 19~34세)</option>
+                <option value="senior" ${l.group === "senior" ? "selected" : ""}>어르신 (만 65세 이상)</option>
+                <option value="general" ${l.group === "general" ? "selected" : ""}>일반 (성인)</option>
+              </select>
             </div>
-            <label class="switch">
-              <input type="checkbox" ${line.selectContract ? 'checked' : ''} onchange="toggleSelectContract(${line.id})">
-              <span class="slider"></span>
-            </label>
+            <div>
+              <label>요금제 선택</label>
+              <select onchange="updateLine(${l.id}, 'planIdx', this.value)">
+                ${planList.map((p, i) => `<option value="${i}" ${i === l.planIdx ? "selected" : ""}>${p.name} - ${p.price.toLocaleString()}원</option>`).join("")}
+              </select>
+            </div>
           </div>
-          <div class="line-price-summary">
-            <span style="color:var(--text-sub);">이 회선 예상 요금</span>
-            <span id="lineFinal_${line.id}" style="color:var(--primary);">0원</span>
+          <div class="toggle-row">
+            <span><strong>선택약정 25% 할인</strong> ${l.contract25 ? `(-${fmt(currentPlan.price * 0.25)})` : "(미적용)"}</span>
+            <input type="checkbox" ${l.contract25 ? "checked" : ""} onchange="updateLine(${l.id}, 'contract25', this.checked)" />
           </div>
+          <div class="line-discount-bar">
+            <span>이 회선 결합 할인액</span>
+            <span id="lineBundle_${l.id}">-0원</span>
+          </div>
+          <div class="plan-detail-box">
+            <div class="plan-detail-row">
+              <span class="plan-detail-k">데이터/속도</span>
+              <span class="plan-detail-v">${currentPlan.data}</span>
+            </div>
+            <div class="plan-detail-row">
+              <span class="plan-detail-k">통화/문자</span>
+              <span class="plan-detail-v">${currentPlan.voice}</span>
+            </div>
+            <div class="plan-detail-row">
+              <span class="plan-detail-k">공유/테더링</span>
+              <span class="plan-detail-v">${currentPlan.share}</span>
+            </div>
+          </div>
+          <div class="benefit-pill">✓ ${currentPlan.note}</div>
         `;
-        container.appendChild(div);
+        container.appendChild(box);
       });
-
-      document.getElementById('lineCountText').textContent = lines.length;
-      document.getElementById('addLineBtn').style.display = lines.length >= 5 ? 'none' : 'block';
+      document.getElementById("lineCountBadge").textContent = `${lines.length}회선`;
+      document.getElementById("addLineBtn").style.display = lines.length >= 5 ? "none" : "block";
     }
 
     function calculate() {
-      const inetKey = document.getElementById('internetSelect').value;
-      const inet = INTERNET_DATA[inetKey];
-      const tvPrice = parseInt(document.getElementById('tvSelect').value, 10);
-      const settopPrice = tvPrice > 0 ? parseInt(document.getElementById('settopSelect').value, 10) : 0;
+      const inet = parseInt(document.getElementById("internetSelect").value, 10);
+      const tv = parseInt(document.getElementById("tvSelect").value, 10);
+      const stb = parseInt(document.getElementById("stbSelect").value, 10);
+      const wifi = parseInt(document.getElementById("wifiSelect").value, 10);
+      const distMode = document.getElementById("distMode").value;
 
-      document.getElementById('settopWrap').style.display = tvPrice > 0 ? 'block' : 'none';
+      const wiredBefore = inet + tv + stb + wifi;
+      let wirelessBefore = 0;
+      let contractDiscTotal = 0;
 
-      const wiredBefore = inet.price + tvPrice + settopPrice;
-
-      // 모바일 기본료 및 선택약정 합계
-      let mobileBefore = 0;
-      let selectDiscountTotal = 0;
-      const lineDetails = lines.map(line => {
-        const plan = PLANS.find(p => p.id === line.planId);
-        const selDisc = line.selectContract ? Math.round(plan.price * 0.25) : 0;
-        mobileBefore += plan.price;
-        selectDiscountTotal += selDisc;
-        return { line, plan, selDisc, bundleDisc: 0 };
+      lines.forEach(l => {
+        const p = (PLANS[l.group][l.planIdx] || PLANS[l.group][0]).price;
+        wirelessBefore += p;
+        if (l.contract25) {
+          contractDiscTotal += p * 0.25;
+        }
       });
 
-      // 결합 할인 계산
-      let wiredDiscount = 0;
-      let mobileBundleDiscountTotal = 0;
-      const count = lines.length;
+      const wirelessAfterContract = wirelessBefore - contractDiscTotal;
+      const totalBefore = wiredBefore + wirelessBefore;
 
-      if (bundleType === 'yojum') {
-        if (inetKey !== 'none') {
-          wiredDiscount += inet.yojumDisc;
-          if (tvPrice > 0) wiredDiscount += 1100;
+      let inetDiscount = 0;
+      let tvDiscount = 0;
+      let mobileBundleDiscount = 0;
 
-          // 유무선 결합 휴대폰 할인 (1~5회선)
-          if (count === 1) mobileBundleDiscountTotal = 3500;
-          else if (count === 2) mobileBundleDiscountTotal = 7000;
-          else if (count === 3) mobileBundleDiscountTotal = 18000;
-          else if (count >= 4) mobileBundleDiscountTotal = (inetKey === '100m') ? 18000 : 24000;
-        } else {
-          // 무선만 결합 시
-          if (count === 2) mobileBundleDiscountTotal = 6000;
-          else if (count === 3) mobileBundleDiscountTotal = 15000;
-          else if (count === 4) mobileBundleDiscountTotal = 20000;
-          else if (count >= 5) mobileBundleDiscountTotal = 24000;
-        }
+      if (bundleType === "yojeum") {
+        if (inet === 22000) inetDiscount = 4400;
+        else if (inet === 33000) inetDiscount = 11000;
+        else if (inet === 38500) inetDiscount = 13200;
+        if (tv > 0) tvDiscount = 1100;
 
-        const dist = document.getElementById('yojumDistSelect').value;
-        if (dist === 'focus') {
-          lineDetails[0].bundleDisc = mobileBundleDiscountTotal;
-        } else {
-          const perLine = Math.floor(mobileBundleDiscountTotal / count);
-          const rem = mobileBundleDiscountTotal - perLine * count;
-          lineDetails.forEach((d, i) => {
-            d.bundleDisc = perLine + (i === 0 ? rem : 0);
-          });
+        const mobileDiscounts = [0, 3500, 7000, 14000, 20000, 24000];
+        if (inet > 0) {
+          mobileBundleDiscount = mobileDiscounts[lines.length] || 24000;
         }
-      } else if (bundleType === 'ongajok') {
-        const yrs = document.getElementById('ongajokYears').value;
-        let inetRate = 0.1, mobRate = 0;
-        if (yrs === '10to20') { inetRate = 0.2; mobRate = 0; }
-        else if (yrs === '20to30') { inetRate = 0.3; mobRate = 0.1; }
-        else if (yrs === 'over30') { inetRate = 0.5; mobRate = 0.3; }
-
-        if (inetKey !== 'none') {
-          wiredDiscount = Math.round(inet.price * inetRate);
-        }
-        lineDetails.forEach(d => {
-          const disc = Math.round(d.plan.price * mobRate);
-          d.bundleDisc = disc;
-          mobileBundleDiscountTotal += disc;
-        });
-      } else if (bundleType === 'altteul') {
-        if (inetKey !== 'none') {
-          wiredDiscount += inet.yojumDisc;
-          if (tvPrice > 0) wiredDiscount += 1100;
-        }
-        mobileBundleDiscountTotal = 4400; // 알뜰폰 1회선 기준
-        lineDetails[0].bundleDisc = 4400;
+      } else if (bundleType === "altteul") {
+        if (inet === 22000) inetDiscount = 4400;
+        else if (inet === 33000) inetDiscount = 11000;
+        else if (inet === 38500) inetDiscount = 13200;
+        if (tv > 0) tvDiscount = 1100;
+        mobileBundleDiscount = 0;
       }
 
-      // 회선별 UI 업데이트
-      lineDetails.forEach(d => {
-        const finalLine = Math.max(0, d.plan.price - d.selDisc - d.bundleDisc);
-        const subEl = document.getElementById(`lineSelectSub_${d.line.id}`);
-        const finalEl = document.getElementById(`lineFinal_${d.line.id}`);
-        if (subEl) subEl.textContent = d.line.selectContract ? `월 -${formatWon(d.selDisc)}` : '미적용';
-        if (finalEl) {
-          const bundleNote = d.bundleDisc > 0 ? ` (결합 -${formatWon(d.bundleDisc)})` : '';
-          finalEl.textContent = `${formatWon(finalLine)}${bundleNote}`;
+      // 회선별 결합 할인 배분 (균등 vs 대표 1회선 몰아주기)
+      const lineDiscounts = lines.map(() => 0);
+      if (mobileBundleDiscount > 0) {
+        if (distMode === "focus") {
+          lineDiscounts[0] = mobileBundleDiscount;
+        } else {
+          const base = Math.floor(mobileBundleDiscount / lines.length);
+          const rem = mobileBundleDiscount - base * lines.length;
+          for (let i = 0; i < lines.length; i++) {
+            lineDiscounts[i] = base + (i === 0 ? rem : 0);
+          }
         }
+      }
+
+      lines.forEach((l, idx) => {
+        const p = (PLANS[l.group][l.planIdx] || PLANS[l.group][0]).price;
+        const afterContract = l.contract25 ? p * 0.75 : p;
+        const finalLine = Math.max(0, afterContract - lineDiscounts[idx]);
+        const elBundle = document.getElementById(`lineBundle_${l.id}`);
+        const elFinal = document.getElementById(`lineFinal_${l.id}`);
+        if (elBundle) elBundle.textContent = `-${fmt(lineDiscounts[idx])}`;
+        if (elFinal) elFinal.textContent = fmt(finalLine);
       });
 
-      const totalBefore = wiredBefore + mobileBefore;
-      const totalDiscount = selectDiscountTotal + wiredDiscount + mobileBundleDiscountTotal;
-      const finalTotal = Math.max(0, totalBefore - totalDiscount);
+      const wiredDiscount = inetDiscount + tvDiscount;
+      const wiredFinal = Math.max(0, wiredBefore - wiredDiscount);
+      const wirelessFinal = Math.max(0, wirelessAfterContract - mobileBundleDiscount);
+      const totalAfter = wiredFinal + wirelessFinal;
+      const totalDiscount = Math.max(0, totalBefore - totalAfter);
 
-      // 요약 업데이트
-      document.getElementById('sumWiredBefore').textContent = formatWon(wiredBefore);
-      document.getElementById('sumMobileBefore').textContent = formatWon(mobileBefore);
-      document.getElementById('sumSelectDiscount').textContent = '-' + formatWon(selectDiscountTotal);
-      document.getElementById('sumWiredDiscount').textContent = '-' + formatWon(wiredDiscount);
-      document.getElementById('sumMobileDiscount').textContent = '-' + formatWon(mobileBundleDiscountTotal);
-      document.getElementById('finalMonthlyTotal').textContent = formatWon(finalTotal);
-      document.getElementById('savings36Text').textContent = `36개월 누적 ${formatWon(totalDiscount * 36)} 절약`;
+      document.getElementById("beforeTotalTxt").textContent = fmt(totalBefore);
+      document.getElementById("afterTotalTxt").textContent = fmt(totalAfter);
+      document.getElementById("contractDiscTxt").textContent = "-" + fmt(contractDiscTotal);
+      document.getElementById("inetDiscTxt").textContent = "-" + fmt(inetDiscount);
+      document.getElementById("tvDiscTxt").textContent = "-" + fmt(tvDiscount);
+      document.getElementById("mobileDiscTxt").textContent = "-" + fmt(mobileBundleDiscount);
+      document.getElementById("distLabel").textContent = bundleType === "altteul" ? "미적용" : (distMode === "focus" ? "대표 몰아주기" : "균등 배분");
 
-      // 막대 그래프 업데이트
-      document.getElementById('beforeBarVal').textContent = formatWon(totalBefore);
-      document.getElementById('afterBarVal').textContent = formatWon(finalTotal);
-      const ratio = totalBefore > 0 ? Math.max(10, Math.round((finalTotal / totalBefore) * 100)) : 0;
-      document.getElementById('afterBar').style.width = ratio + '%';
+      document.getElementById("wiredFinalTxt").textContent = fmt(wiredFinal);
+      document.getElementById("wirelessFinalTxt").textContent = fmt(wirelessFinal);
+      document.getElementById("totalDiscountTxt").textContent = "-" + fmt(totalDiscount);
+      document.getElementById("save36Txt").textContent = fmt(totalDiscount * 36);
+      document.getElementById("saveBadge").textContent = `월 ${fmt(totalDiscount)} 절약`;
+      document.getElementById("stickyFinalTxt").textContent = fmt(totalAfter);
 
-      // 하단 고정 바 업데이트
-      document.getElementById('stickyBefore').textContent = formatWon(totalBefore);
-      document.getElementById('stickyAfter').textContent = '월 ' + formatWon(finalTotal);
-      document.getElementById('stickySave').textContent = `총 -${formatWon(totalDiscount)} 할인`;
+      const pct = totalBefore > 0 ? Math.max(10, Math.round((totalAfter / totalBefore) * 100)) : 0;
+      document.getElementById("afterBar").style.width = pct + "%";
 
-      // 복사용 데이터 저장
       window._lastQuote = {
-        inetName: inet.name,
-        tvText: document.getElementById('tvSelect').selectedOptions[0].text,
-        wiredBefore, wiredDiscount,
-        lineDetails,
-        bundleLabel: document.getElementById('bundleBadge').textContent,
-        totalBefore, selectDiscountTotal, mobileBundleDiscountTotal, totalDiscount, finalTotal
+        totalBefore, totalAfter, totalDiscount, wiredFinal, wirelessFinal,
+        contractDiscTotal, inetDiscount, tvDiscount, mobileBundleDiscount, lineDiscounts,
+        inetName: document.getElementById("internetSelect").selectedOptions[0].dataset.name,
+        tvName: document.getElementById("tvSelect").selectedOptions[0].dataset.name
       };
     }
 
-    function copyEstimate() {
+    function copyQuote() {
       const q = window._lastQuote;
-      if (!q) return;
+      const bundleNames = { yojeum: "요즘가족결합", altteul: "알뜰한 결합" };
+      const lineDetails = lines.map((l, idx) => {
+        const p = PLANS[l.group][l.planIdx] || PLANS[l.group][0];
+        const disc = q.lineDiscounts[idx] || 0;
+        return `  · 회선${idx + 1}: ${p.name} (${p.data}${l.contract25 ? ", 선약25%" : ""}${disc > 0 ? `, 결합 -${fmt(disc)}` : ""})`;
+      }).join("\n");
 
-      let text = `[SKT · SKB 유무선 결합 견적 안내]\n`;
-      text += `■ 결합 유형: ${q.bundleLabel}\n`;
-      if (q.wiredBefore > 0) {
-        text += `■ 유선 구성: ${q.inetName} / B tv ${q.tvText}\n`;
-      }
-      text += `■ 휴대폰 회선 (${q.lineDetails.length}회선):\n`;
-      q.lineDetails.forEach((d, i) => {
-        const finalLine = Math.max(0, d.plan.price - d.selDisc - d.bundleDisc);
-        text += ` - 회선${i+1}: ${d.plan.name} (${d.line.selectContract ? '선택약정' : '일반'}) → ${formatWon(finalLine)}\n`;
+      const text = [
+        "[SKT · SK브로드밴드 유무선 결합 견적]",
+        `- 휴대폰 (${lines.length}회선 / 최종 ${fmt(q.wirelessFinal)})`,
+        lineDetails,
+        `- 유선: ${q.inetName} + ${q.tvName} (최종 ${fmt(q.wiredFinal)})`,
+        `- 결합유형: ${bundleNames[bundleType]}`,
+        "--------------------------------",
+        `· 선택약정 할인: -${fmt(q.contractDiscTotal)}`,
+        `· 인터넷 결합 할인: -${fmt(q.inetDiscount)}`,
+        `· B tv 결합 할인: -${fmt(q.tvDiscount)}`,
+        `· 휴대폰 결합 할인: -${fmt(q.mobileBundleDiscount)}`,
+        "--------------------------------",
+        `▶ 할인 전 정상가: ${fmt(q.totalBefore)}`,
+        `▶ 최종 월 납부액: ${fmt(q.totalAfter)} (월 ${fmt(q.totalDiscount)} 절약)`,
+        `▶ 36개월 누적 절약: ${fmt(q.totalDiscount * 36)}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        const t = document.getElementById("toast");
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2000);
       });
-      text += `\n--------------------\n`;
-      text += `• 할인 전 정상가: ${formatWon(q.totalBefore)}\n`;
-      text += `• 총 할인 금액: -${formatWon(q.totalDiscount)}\n`;
-      text += `  (선택약정 -${formatWon(q.selectDiscountTotal)} / 유선결합 -${formatWon(q.wiredDiscount)} / 무선결합 -${formatWon(q.mobileBundleDiscountTotal)})\n`;
-      text += `▶ 최종 월 예상 요금: ${formatWon(q.finalTotal)}\n`;
-      text += `▶ 36개월 누적 절감액: ${formatWon(q.totalDiscount * 36)}\n`;
-      text += `(부가세 포함, 3년 약정 기준 안내)`;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(showToast);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast();
-      }
     }
 
-    function showToast() {
-      const t = document.getElementById('toast');
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
-    }
-
-    function toggleDarkMode() {
-      document.body.classList.toggle('dark');
-      const isDark = document.body.classList.contains('dark');
-      document.getElementById('darkBtn').textContent = isDark ? '☀️ 밝게' : '🌙 눈보호';
-    }
-
-    function resetAll() {
-      document.getElementById('internetSelect').value = '500m';
-      document.getElementById('tvSelect').value = '20900';
-      document.getElementById('settopSelect').value = '4400';
-      lines = [{ id: 1, ageGroup: 'general', planId: 'light_59', selectContract: true }];
-      nextLineId = 2;
-      setBundle('yojum');
-      renderLines();
-      calculate();
-    }
-
-    // 초기화 실행
     renderLines();
     calculate();
   </script>
