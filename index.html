@@ -156,9 +156,30 @@
       align-items: center;
       font-size: 12px;
       margin: 8px 0 4px;
-      padding: 6px 8px;
+      padding: 8px 10px;
       border-radius: 8px;
       background: rgba(148, 163, 184, 0.08);
+    }
+    .direct-discount-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+    }
+    .direct-discount-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .direct-discount-sub {
+      font-size: 11px;
+      color: var(--text);
+      margin-top: 4px;
+      opacity: 0.85;
     }
     .line-discount-bar {
       display: flex;
@@ -390,7 +411,7 @@
     <header>
       <div>
         <h1>SKT · SKB 유무선 요금 계산기</h1>
-        <p>통합요금제(베스트·라이트) · 선택약정 · 유무선 결합</p>
+        <p>통합요금제 · 선택약정 · 바로할인 · 유무선 결합</p>
       </div>
       <button class="btn-icon" id="themeBtn" onclick="toggleTheme()">🌙 눈보호</button>
     </header>
@@ -474,6 +495,20 @@
           </select>
         </div>
       </div>
+
+      <!-- 유선 바로할인 체크박스 -->
+      <div class="direct-discount-box">
+        <div class="direct-discount-top">
+          <label style="margin:0; font-size:13px; color:var(--accent); display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="directDiscountChk" checked onchange="calculate()" style="width:16px; height:16px;" />
+            유선 '바로할인' 적용 (결합 중복 가능)
+          </label>
+          <span id="directDiscountBadge">-12,000원</span>
+        </div>
+        <div class="direct-discount-sub" id="directDiscountDesc">
+          적용 기준: TV번들(스탠다드 이상) 500M → 월 12,000원 추가 할인
+        </div>
+      </div>
     </div>
 
     <!-- 3. 결합 유형 -->
@@ -547,6 +582,10 @@
           <strong id="tvDiscTxt">-0원</strong>
         </div>
         <div class="breakdown-row">
+          <span>유선 바로할인 (<span id="directTypeLabel">TV번들</span>)</span>
+          <strong id="directDiscTxt" style="color:var(--accent);">-0원</strong>
+        </div>
+        <div class="breakdown-row">
           <span>휴대폰 결합 할인 (<span id="distLabel">균등</span>)</span>
           <strong id="mobileDiscTxt">-0원</strong>
         </div>
@@ -566,7 +605,7 @@
           <div class="v" id="wirelessFinalTxt">0원</div>
         </div>
         <div class="stat-box" style="grid-column: span 2;">
-          <div class="k">36개월 누적 절약 금액 (선약 + 결합)</div>
+          <div class="k">36개월 누적 절약 금액 (선약 + 바로할인 + 결합)</div>
           <div class="v" style="color:var(--accent);" id="save36Txt">0원</div>
         </div>
       </div>
@@ -755,6 +794,7 @@
       const stb = parseInt(document.getElementById("stbSelect").value, 10);
       const wifi = parseInt(document.getElementById("wifiSelect").value, 10);
       const distMode = document.getElementById("distMode").value;
+      const directChecked = document.getElementById("directDiscountChk").checked;
 
       const wiredBefore = inet + tv + stb + wifi;
       let wirelessBefore = 0;
@@ -771,6 +811,7 @@
       const wirelessAfterContract = wirelessBefore - contractDiscTotal;
       const totalBefore = wiredBefore + wirelessBefore;
 
+      // 유무선 결합 할인
       let inetDiscount = 0;
       let tvDiscount = 0;
       let mobileBundleDiscount = 0;
@@ -792,6 +833,40 @@
         if (tv > 0) tvDiscount = 1100;
         mobileBundleDiscount = 0;
       }
+
+      // 유선 바로할인 계산 (결합과 중복 할인)
+      // TV 스탠다드(13,200원) 이상이면 TV번들, 미가입 또는 이코노미(9,900원)면 초고속 단독 할인 적용
+      let directDiscount = 0;
+      let directTypeName = "미적용";
+      const isTvStandardOrAbove = tv >= 13200;
+
+      if (inet > 0) {
+        if (isTvStandardOrAbove) {
+          directTypeName = "TV번들";
+          if (inet === 22000) directDiscount = 10000;
+          else if (inet === 33000) directDiscount = 12000;
+          else if (inet === 38500) directDiscount = 13000;
+        } else {
+          directTypeName = "초고속 단독";
+          if (inet === 22000) directDiscount = 3500;
+          else if (inet === 33000) directDiscount = 6000;
+          else if (inet === 38500) directDiscount = 6500;
+        }
+      }
+
+      if (!directChecked) {
+        directDiscount = 0;
+        directTypeName = "미적용";
+      }
+
+      const speedLabel = inet === 22000 ? "100M" : inet === 33000 ? "500M" : inet === 38500 ? "1G" : "미가입";
+      document.getElementById("directDiscountBadge").textContent = `-${fmt(directDiscount)}`;
+      document.getElementById("directDiscountDesc").textContent =
+        inet === 0
+          ? "인터넷 미가입 시 바로할인이 적용되지 않습니다."
+          : directChecked
+            ? `적용 기준: ${directTypeName}(${speedLabel}) → 월 ${fmt(directDiscount)} 추가 할인`
+            : "체크 시 유선 바로할인이 결합 할인과 중복 적용됩니다.";
 
       // 회선별 결합 할인 배분 (균등 vs 대표 1회선 몰아주기)
       const lineDiscounts = lines.map(() => 0);
@@ -817,7 +892,7 @@
         if (elFinal) elFinal.textContent = fmt(finalLine);
       });
 
-      const wiredDiscount = inetDiscount + tvDiscount;
+      const wiredDiscount = inetDiscount + tvDiscount + directDiscount;
       const wiredFinal = Math.max(0, wiredBefore - wiredDiscount);
       const wirelessFinal = Math.max(0, wirelessAfterContract - mobileBundleDiscount);
       const totalAfter = wiredFinal + wirelessFinal;
@@ -828,6 +903,8 @@
       document.getElementById("contractDiscTxt").textContent = "-" + fmt(contractDiscTotal);
       document.getElementById("inetDiscTxt").textContent = "-" + fmt(inetDiscount);
       document.getElementById("tvDiscTxt").textContent = "-" + fmt(tvDiscount);
+      document.getElementById("directDiscTxt").textContent = "-" + fmt(directDiscount);
+      document.getElementById("directTypeLabel").textContent = directTypeName;
       document.getElementById("mobileDiscTxt").textContent = "-" + fmt(mobileBundleDiscount);
       document.getElementById("distLabel").textContent = bundleType === "altteul" ? "미적용" : (distMode === "focus" ? "대표 몰아주기" : "균등 배분");
 
@@ -843,7 +920,8 @@
 
       window._lastQuote = {
         totalBefore, totalAfter, totalDiscount, wiredFinal, wirelessFinal,
-        contractDiscTotal, inetDiscount, tvDiscount, mobileBundleDiscount, lineDiscounts,
+        contractDiscTotal, inetDiscount, tvDiscount, directDiscount, directTypeName,
+        mobileBundleDiscount, lineDiscounts,
         inetName: document.getElementById("internetSelect").selectedOptions[0].dataset.name,
         tvName: document.getElementById("tvSelect").selectedOptions[0].dataset.name
       };
@@ -868,6 +946,7 @@
         `· 선택약정 할인: -${fmt(q.contractDiscTotal)}`,
         `· 인터넷 결합 할인: -${fmt(q.inetDiscount)}`,
         `· B tv 결합 할인: -${fmt(q.tvDiscount)}`,
+        `· 유선 바로할인(${q.directTypeName}): -${fmt(q.directDiscount)}`,
         `· 휴대폰 결합 할인: -${fmt(q.mobileBundleDiscount)}`,
         "--------------------------------",
         `▶ 할인 전 정상가: ${fmt(q.totalBefore)}`,
