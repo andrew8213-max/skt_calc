@@ -764,7 +764,7 @@
             <span><strong>선택약정 25% 할인</strong> ${l.contract25 ? `(-${fmt(currentPlan.price * 0.25)})` : "(미적용)"}</span>
             <input type="checkbox" ${l.contract25 ? "checked" : ""} onchange="updateLine(${l.id}, 'contract25', this.checked)" />
           </div>
-          <div class="line-discount-bar">
+          <div class="line-discount-bar" id="lineBundleBar_${l.id}">
             <span>이 회선 결합 할인액</span>
             <span id="lineBundle_${l.id}">-0원</span>
           </div>
@@ -828,12 +828,12 @@
           if (tv > 0) tvDiscount = 1100;
 
           const mobileDiscounts = [0, 3500, 7000, 14000, 20000, 24000];
-          mobileBundleDiscount = mobileDiscounts[lines.length] || 24000;
+          mobileBundleDiscount = mobileDiscounts[lines.length] ?? 24000;
         } else {
           // 인터넷 미가입 시: 무선끼리만 요즘가족결합 (2회선 이상부터 적용)
           bundleModeText = lines.length >= 2 ? "무선단독" : "결합미충족";
           const wirelessOnlyDiscounts = [0, 0, 6000, 15000, 20000, 24000];
-          mobileBundleDiscount = wirelessOnlyDiscounts[lines.length] || 24000;
+          mobileBundleDiscount = wirelessOnlyDiscounts[lines.length] ?? 24000;
         }
       } else if (bundleType === "altteul") {
         bundleModeText = "알뜰결합";
@@ -895,8 +895,13 @@
         const p = (PLANS[l.group][l.planIdx] || PLANS[l.group][0]).price;
         const afterContract = l.contract25 ? p * 0.75 : p;
         const finalLine = Math.max(0, afterContract - lineDiscounts[idx]);
+        const elBundleBar = document.getElementById(`lineBundleBar_${l.id}`);
         const elBundle = document.getElementById(`lineBundle_${l.id}`);
         const elFinal = document.getElementById(`lineFinal_${l.id}`);
+
+        if (elBundleBar) {
+          elBundleBar.style.display = mobileBundleDiscount > 0 ? "flex" : "none";
+        }
         if (elBundle) elBundle.textContent = `-${fmt(lineDiscounts[idx])}`;
         if (elFinal) elFinal.textContent = fmt(finalLine);
       });
