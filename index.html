@@ -266,7 +266,7 @@
       background: var(--warn-soft);
       color: var(--warn-text);
       font-size: 11px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .guide-toggle {
       width: 100%;
@@ -411,7 +411,7 @@
     <header>
       <div>
         <h1>SKT · SKB 유무선 요금 계산기</h1>
-        <p>통합요금제 · 선택약정 · 바로할인 · 유무선 결합 (VAT 포함)</p>
+        <p>통합요금제 · 선택약정 · 바로할인 · 유무선/무선단독 결합</p>
       </div>
       <button class="btn-icon" id="themeBtn" onclick="toggleTheme()">🌙 눈보호</button>
     </header>
@@ -527,9 +527,9 @@
           <option value="even">회선별 균등 할인</option>
           <option value="focus">대표 1회선 몰아주기</option>
         </select>
-        <div class="info-notice">
-          • <strong>요즘가족결합</strong>: 인터넷+휴대폰(1~5회선) 결합 시 인터넷(4,400~13,200원)·B tv(1,100원)·휴대폰(3,500~24,000원) 할인.<br>
-          • <em>참고: 기존 'T끼리 온가족할인'은 신규 가입이 종료되어 현행 결합 기준으로 계산됩니다.</em>
+        <div class="info-notice" id="yojeumNotice">
+          • <strong>유무선 결합</strong>: 인터넷(4,400~13,200원)·B tv(1,100원)·휴대폰(1~5회선 3,500~24,000원) 할인.<br>
+          • <strong>무선끼리만 결합(인터넷 미가입)</strong>: 2회선 <strong>6,000원</strong> / 3회선 <strong>15,000원</strong> / 4회선 <strong>20,000원</strong> / 5회선 <strong>24,000원</strong> 할인 (1회선은 단독 결합 불가).
         </div>
       </div>
 
@@ -586,7 +586,7 @@
           <strong id="directDiscTxt" style="color:var(--accent);">-0원</strong>
         </div>
         <div class="breakdown-row">
-          <span>휴대폰 결합 할인 (<span id="distLabel">균등</span>)</span>
+          <span>휴대폰 결합 할인 (<span id="bundleModeLabel">유무선</span> · <span id="distLabel">균등</span>)</span>
           <strong id="mobileDiscTxt">-0원</strong>
         </div>
         <div class="breakdown-row total">
@@ -811,22 +811,30 @@
       const wirelessAfterContract = wirelessBefore - contractDiscTotal;
       const totalBefore = wiredBefore + wirelessBefore;
 
-      // 유무선 결합 할인 (VAT 포함)
+      // 유무선 및 무선단독 결합 할인 (VAT 포함)
       let inetDiscount = 0;
       let tvDiscount = 0;
       let mobileBundleDiscount = 0;
+      let bundleModeText = "유무선";
 
       if (bundleType === "yojeum") {
-        if (inet === 22000) inetDiscount = 4400;
-        else if (inet === 33000) inetDiscount = 11000;
-        else if (inet === 38500) inetDiscount = 13200;
-        if (tv > 0) tvDiscount = 1100;
-
-        const mobileDiscounts = [0, 3500, 7000, 14000, 20000, 24000];
         if (inet > 0) {
+          bundleModeText = "유무선";
+          if (inet === 22000) inetDiscount = 4400;
+          else if (inet === 33000) inetDiscount = 11000;
+          else if (inet === 38500) inetDiscount = 13200;
+          if (tv > 0) tvDiscount = 1100;
+
+          const mobileDiscounts = [0, 3500, 7000, 14000, 20000, 24000];
           mobileBundleDiscount = mobileDiscounts[lines.length] || 24000;
+        } else {
+          // 인터넷 미가입 시: 무선끼리만 요즘가족결합 (2회선 이상부터 적용)
+          bundleModeText = lines.length >= 2 ? "무선단독" : "결합미충족";
+          const wirelessOnlyDiscounts = [0, 0, 6000, 15000, 20000, 24000];
+          mobileBundleDiscount = wirelessOnlyDiscounts[lines.length] || 24000;
         }
       } else if (bundleType === "altteul") {
+        bundleModeText = "알뜰결합";
         if (inet === 22000) inetDiscount = 4400;
         else if (inet === 33000) inetDiscount = 11000;
         else if (inet === 38500) inetDiscount = 13200;
@@ -835,8 +843,6 @@
       }
 
       // 유선 바로할인 계산 (결합과 중복 할인, VAT 포함 단가)
-      // TV 스탠다드(13,200원) 이상: TV번들 (100M 11,000 / 500M 13,200 / 1G 14,300)
-      // 미가입 또는 이코노미(9,900원): 초고속 단독 (100M 3,850 / 500M 6,600 / 1G 7,100)
       let directDiscount = 0;
       let directTypeName = "미적용";
       const isTvStandardOrAbove = tv >= 13200;
@@ -907,6 +913,7 @@
       document.getElementById("directDiscTxt").textContent = "-" + fmt(directDiscount);
       document.getElementById("directTypeLabel").textContent = directTypeName;
       document.getElementById("mobileDiscTxt").textContent = "-" + fmt(mobileBundleDiscount);
+      document.getElementById("bundleModeLabel").textContent = bundleModeText;
       document.getElementById("distLabel").textContent = bundleType === "altteul" ? "미적용" : (distMode === "focus" ? "대표 몰아주기" : "균등 배분");
 
       document.getElementById("wiredFinalTxt").textContent = fmt(wiredFinal);
@@ -922,7 +929,7 @@
       window._lastQuote = {
         totalBefore, totalAfter, totalDiscount, wiredFinal, wirelessFinal,
         contractDiscTotal, inetDiscount, tvDiscount, directDiscount, directTypeName,
-        mobileBundleDiscount, lineDiscounts,
+        mobileBundleDiscount, lineDiscounts, bundleModeText,
         inetName: document.getElementById("internetSelect").selectedOptions[0].dataset.name,
         tvName: document.getElementById("tvSelect").selectedOptions[0].dataset.name
       };
@@ -942,13 +949,13 @@
         `- 휴대폰 (${lines.length}회선 / 최종 ${fmt(q.wirelessFinal)})`,
         lineDetails,
         `- 유선: ${q.inetName} + ${q.tvName} (최종 ${fmt(q.wiredFinal)})`,
-        `- 결합유형: ${bundleNames[bundleType]}`,
+        `- 결합유형: ${bundleNames[bundleType]} (${q.bundleModeText})`,
         "--------------------------------",
         `· 선택약정 할인: -${fmt(q.contractDiscTotal)}`,
         `· 인터넷 결합 할인: -${fmt(q.inetDiscount)}`,
         `· B tv 결합 할인: -${fmt(q.tvDiscount)}`,
         `· 유선 바로할인(${q.directTypeName}): -${fmt(q.directDiscount)}`,
-        `· 휴대폰 결합 할인: -${fmt(q.mobileBundleDiscount)}`,
+        `· 휴대폰 결합 할인(${q.bundleModeText}): -${fmt(q.mobileBundleDiscount)}`,
         "--------------------------------",
         `▶ 할인 전 정상가: ${fmt(q.totalBefore)}`,
         `▶ 최종 월 납부액: ${fmt(q.totalAfter)} (월 ${fmt(q.totalDiscount)} 절약)`,
