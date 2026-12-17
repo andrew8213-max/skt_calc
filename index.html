@@ -411,7 +411,7 @@
     <header>
       <div>
         <h1>SKT · SKB 유무선 요금 계산기</h1>
-        <p>통합요금제 · 선택약정 · 바로할인 · 유무선/무선단독 결합</p>
+        <p>통합요금제 · T플랜 세이브 · 선택약정 · 바로할인 · 결합</p>
       </div>
       <button class="btn-icon" id="themeBtn" onclick="toggleTheme()">🌙 눈보호</button>
     </header>
@@ -434,8 +434,8 @@
       </button>
       <div class="guide-body" id="guideBody">
         <div class="guide-item">
-          <strong>1. 5G · LTE 통합요금제(베스트·라이트)란?</strong><br>
-          단말기 종류(5G/LTE)와 무관하게 데이터 사용량 기준으로 고를 수 있으며, 가입자의 연령(청소년·청년·만 65세 이상)에 따라 추가 데이터·통화 혜택이 별도 신청 없이 자동 적용됩니다.
+          <strong>1. 5G · LTE 통합요금제(베스트·라이트) & T플랜 세이브</strong><br>
+          단말기 종류(5G/LTE)와 무관하게 데이터 사용량 기준으로 고를 수 있으며, 가입자의 연령(청소년·청년·만 65세 이상)에 따라 추가 데이터·통화 혜택이 별도 신청 없이 자동 적용됩니다. 3만 원대 실속형 고객에게는 <strong>T플랜 세이브(33,000원)</strong> 선택도 가능합니다.
         </div>
         <div class="guide-item">
           <strong>2. 데이터 소진 후 속도(QoS) 체감 안내</strong><br>
@@ -646,11 +646,13 @@
         { name: "베스트 109 (청년)", price: 109000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 120GB (일반 100GB→+20GB)", note: "VIP 멤버십 · 세컨드 디바이스 할인 혜택" }
       ],
       senior: [
+        { name: "T플랜 세이브", price: 33000, data: "1.5GB + 최대 400kbps", voice: "집/이동전화 무제한 (영상·부가 100분) · 문자 기본", share: "기본 제공량 내 이용", note: "3만 원대 실속형 · 심야(00~07시) 데이터 75% 할인" },
         { name: "라이트 39 (어르신)", price: 39000, data: "기본 6GB + 시니어 최대 1.5GB 추가 + 최대 1Mbps", voice: "집/이동전화 무제한 (영상·부가 300분)", share: "기본 제공량 내 이용", note: "만 65세 이상 자동 적용 · 소진 후 속도 1Mbps 상향" },
         { name: "라이트 45 (어르신)", price: 45000, data: "10.5GB + 최대 1Mbps (기본 8GB→2.5GB 추가)", voice: "집/이동전화 무제한 (영상·부가 100분 추가)", share: "기본 제공량 내 이용", note: "만 65세 이상 자동 적용 · 음성/데이터 동시 확대" },
         { name: "라이트 55 (어르신)", price: 55000, data: "15GB + 최대 1Mbps", voice: "집/이동전화 무제한 (영상·부가 300분)", share: "공유 4GB", note: "만 65세 이상 · 영상통화 및 데이터 넉넉한 구성" }
       ],
       general: [
+        { name: "T플랜 세이브", price: 33000, data: "1.5GB + 최대 400kbps", voice: "집/이동전화 무제한 (영상·부가 100분) · 문자 기본", share: "기본 제공량 내 이용", note: "3만 원대 실속형 · 심야(00~07시) 데이터 75% 할인" },
         { name: "라이트 39", price: 39000, data: "6GB + 최대 400kbps", voice: "집/이동전화 무제한 · 문자 기본", share: "기본 제공량 내 이용", note: "실속형 통합 요금제 (소진 후 안심데이터)" },
         { name: "라이트 49", price: 49000, data: "11GB + 최대 400kbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 3GB", note: "중저가 통합 요금제 (데이터 충전 가능)" },
         { name: "라이트 55", price: 55000, data: "15GB + 최대 1Mbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 4GB", note: "표준형 통합 요금제 (소진 후 1Mbps)" },
