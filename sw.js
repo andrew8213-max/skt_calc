@@ -1,9 +1,9 @@
-const CACHE_NAME = "sk-calc-v2";
+const CACHE_NAME = "busan-eolmago-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.png"
 ];
 
 self.addEventListener("install", (event) => {

@@ -1,18 +1,18 @@
 {
-  "name": "SKT · SKB 유무선 결합 계산기",
-  "short_name": "SK결합계산기",
-  "description": "SKT · SK브로드밴드 현장용 유무선 결합 요금 계산기",
+  "name": "부산얼마GO",
+  "short_name": "부산얼마GO",
+  "description": "부산얼마GO 통합페이지 - UIT 결합 계산기 및 상담 도구",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f6f9",
-  "theme_color": "#3b5bdb",
+  "theme_color": "#d90429",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
