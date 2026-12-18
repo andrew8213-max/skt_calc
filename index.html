@@ -424,9 +424,132 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
-      z-index: 100;
+      z-index: 300;
     }
     .toast.show { opacity: 1; }
+
+    /* 앱 설치 안내 모달 팝업 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+      backdrop-filter: blur(2px);
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .modal-env-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      margin-bottom: 10px;
+    }
+    .modal-step-list {
+      background: rgba(148, 163, 184, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+    .modal-step-list p {
+      margin: 0 0 8px;
+    }
+    .modal-step-list p:last-child {
+      margin-bottom: 0;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-modal-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-modal-secondary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .btn-text-muted {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px;
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -437,7 +560,7 @@
         <p>통합요금제 · T플랜 세이브 · 선택약정 · 바로할인 · 결합</p>
       </div>
       <div class="header-actions">
-        <button class="btn-icon btn-install" id="installBtn" onclick="installApp()">📲 앱 설치</button>
+        <button class="btn-icon btn-install" id="installBtn" onclick="handleInstallClick()">📲 앱 설치</button>
         <button class="btn-icon" id="themeBtn" onclick="toggleTheme()">🌙 눈보호</button>
       </div>
     </header>
@@ -649,6 +772,23 @@
     </div>
   </div>
 
+  <!-- 앱 설치 안내 모달 팝업 -->
+  <div class="modal-overlay" id="installModal" onclick="if(event.target === this) closeInstallModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">📲 SK결합계산기 앱 설치 안내</h2>
+        <button class="modal-close" onclick="closeInstallModal()" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-env-badge" id="modalEnvBadge">접속 환경 확인 중...</div>
+      <div class="modal-step-list" id="modalSteps"></div>
+      <div class="modal-actions" id="modalActions"></div>
+      <div class="modal-footer">
+        <button class="btn-text-muted" onclick="hideInstallPopupForever()">다시 보지 않기</button>
+        <button class="btn-text-muted" style="text-decoration:none; font-weight:700;" onclick="closeInstallModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">안내 메시지</div>
 
   <script>
@@ -696,7 +836,7 @@
     let bundleType = "yojeum";
     let deferredPrompt = null;
 
-    function showToast(msg, duration = 2200) {
+    function showToast(msg, duration = 2400) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
@@ -710,6 +850,18 @@
       });
     }
 
+    function isStandaloneApp() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function detectEnv() {
+      const ua = navigator.userAgent;
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line|BAND|DaumApps/i.test(ua);
+      return { isIOS, isAndroid, isInApp };
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -719,29 +871,138 @@
       deferredPrompt = null;
       const btn = document.getElementById("installBtn");
       if (btn) btn.style.display = "none";
+      closeInstallModal();
       showToast("앱이 홈 화면에 설치되었습니다!");
     });
 
-    if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+    if (isStandaloneApp()) {
       const btn = document.getElementById("installBtn");
       if (btn) btn.style.display = "none";
+    } else {
+      window.addEventListener("load", () => {
+        if (localStorage.getItem("sk_calc_hide_install_popup") !== "1") {
+          setTimeout(() => openInstallModal(), 450);
+        }
+      });
     }
 
-    async function installApp() {
+    function handleInstallClick() {
       if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === "accepted") {
-          deferredPrompt = null;
-        }
-        return;
-      }
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      if (isIOS) {
-        showToast("아이폰: 하단 [공유] 버튼 → [홈 화면에 추가]를 누르면 앱처럼 설치됩니다.", 3500);
+        triggerNativeInstall();
       } else {
-        showToast("브라우저 우측 상단 메뉴(⋮)에서 [앱 설치] 또는 [홈 화면에 추가]를 눌러주세요.", 3500);
+        openInstallModal();
       }
+    }
+
+    async function triggerNativeInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        deferredPrompt = null;
+        closeInstallModal();
+      }
+    }
+
+    function openInChrome() {
+      const cleanUrl = window.location.href.replace(/^https?:\/\//, "");
+      const scheme = window.location.protocol.replace(":", "") || "https";
+      window.location.href = `intent://${cleanUrl}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+    }
+
+    function copyPageUrl() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast("링크가 복사되었습니다! 크롬이나 사파리 주소창에 붙여넣어 주세요.");
+        }).catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("링크가 복사되었습니다! 크롬이나 사파리에 붙여넣어 주세요.");
+      } catch (e) {
+        showToast("주소창의 링크를 직접 복사해 주세요.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openInstallModal() {
+      const { isIOS, isAndroid, isInApp } = detectEnv();
+      const badge = document.getElementById("modalEnvBadge");
+      const steps = document.getElementById("modalSteps");
+      const actions = document.getElementById("modalActions");
+
+      if (deferredPrompt) {
+        badge.textContent = "✅ 바로 설치 가능한 브라우저입니다";
+        steps.innerHTML = `
+          <p><strong>1.</strong> 아래 <strong>[지금 바로 앱 설치]</strong> 버튼을 누르세요.</p>
+          <p><strong>2.</strong> 설치 팝업에서 <strong>[설치]</strong>를 누르면 바탕화면에 앱 아이콘이 생성됩니다.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-primary" onclick="triggerNativeInstall()">📲 지금 바로 앱 설치</button>
+        `;
+      } else if (isInApp && isAndroid) {
+        badge.textContent = "⚠️ 카톡/네이버 등 인앱 브라우저로 접속됨";
+        steps.innerHTML = `
+          <p>현재 앱 내 브라우저에서는 바로 설치가 제한될 수 있습니다.</p>
+          <p><strong>1.</strong> 아래 <strong>[크롬(Chrome)으로 바로 열기]</strong> 버튼을 누르세요.</p>
+          <p><strong>2.</strong> 크롬이 열리면 상단 <strong>[📲 앱 설치]</strong> 또는 우측 상단 메뉴(⋮) → <strong>[앱 설치]</strong>를 눌러주세요.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-primary" onclick="openInChrome()">🌐 크롬(Chrome)으로 바로 열기</button>
+          <button class="btn-modal-secondary" onclick="copyPageUrl()">🔗 설치 링크 복사하기</button>
+        `;
+      } else if (isInApp && isIOS) {
+        badge.textContent = "⚠️ 아이폰 인앱 브라우저로 접속됨";
+        steps.innerHTML = `
+          <p><strong>1.</strong> 화면 우측 하단(또는 상단)의 <strong>[공유(□↑)]</strong> 또는 <strong>[다른 브라우저로 열기]</strong>에서 <strong>Safari로 열기</strong>를 선택하세요.</p>
+          <p><strong>2.</strong> Safari로 열리면 하단 <strong>[공유(□↑)]</strong> → <strong>[홈 화면에 추가]</strong>를 누르면 앱처럼 설치됩니다.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-primary" onclick="copyPageUrl()">🔗 Safari용 링크 복사하기</button>
+        `;
+      } else if (isIOS) {
+        badge.textContent = "🍎 아이폰 / 아이패드 (Safari)";
+        steps.innerHTML = `
+          <p><strong>1.</strong> 화면 하단의 <strong>[공유(□↑)]</strong> 버튼을 누르세요.</p>
+          <p><strong>2.</strong> 아래로 내려 <strong>[홈 화면에 추가]</strong>를 선택합니다.</p>
+          <p><strong>3.</strong> 우측 상단 <strong>[추가]</strong>를 누르면 바탕화면에 앱으로 설치됩니다.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-secondary" onclick="copyPageUrl()">🔗 링크 복사하기</button>
+        `;
+      } else {
+        badge.textContent = "📱 안드로이드 / PC 브라우저";
+        steps.innerHTML = `
+          <p><strong>1.</strong> 브라우저 메뉴(우측 상단 <strong>⋮</strong> 또는 하단 <strong>≡</strong>)를 누르세요.</p>
+          <p><strong>2.</strong> <strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong>를 선택하면 바탕화면에 앱이 설치됩니다.</p>
+          <p style="font-size:12px; color:var(--muted);">* 삼성 인터넷을 쓰시는 경우 주소창 오른쪽의 다운로드(↓) 아이콘을 눌러도 바로 설치됩니다.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-secondary" onclick="copyPageUrl()">🔗 링크 복사하기</button>
+        `;
+      }
+
+      document.getElementById("installModal").classList.add("open");
+    }
+
+    function closeInstallModal() {
+      document.getElementById("installModal").classList.remove("open");
+    }
+
+    function hideInstallPopupForever() {
+      localStorage.setItem("sk_calc_hide_install_popup", "1");
+      closeInstallModal();
+      showToast("설치 안내 팝업을 다시 띄우지 않습니다. (상단 '📲 앱 설치'로 언제든 확인 가능)");
     }
 
     function fmt(n) {
