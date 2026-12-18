@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "부산얼마GO",
-  "short_name": "부산얼마GO",
-  "description": "부산얼마GO 통합 요금계산 및 SK매직 렌탈 안내",
+  "name": "부산담당 얼마GO!",
+  "short_name": "부산담당 얼마GO!",
+  "description": "부산담당 얼마GO! 통합 요금계산 및 SK매직 렌탈 안내",
   "lang": "ko-KR",
   "start_url": "./",
   "scope": "./",
