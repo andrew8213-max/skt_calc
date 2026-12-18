@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#3b5bdb"/>
+  <rect x="112" y="88" width="288" height="336" rx="36" fill="#ffffff"/>
+  <rect x="148" y="128" width="216" height="72" rx="14" fill="#edf2ff"/>
+  <text x="256" y="178" font-family="sans-serif" font-size="38" font-weight="800" fill="#3b5bdb" text-anchor="middle">SK 계산</text>
+  <circle cx="180" cy="256" r="24" fill="#3b5bdb"/>
+  <circle cx="256" cy="256" r="24" fill="#3b5bdb"/>
+  <circle cx="332" cy="256" r="24" fill="#0ca678"/>
+  <circle cx="180" cy="324" r="24" fill="#3b5bdb"/>
+  <circle cx="256" cy="324" r="24" fill="#3b5bdb"/>
+  <circle cx="332" cy="324" r="24" fill="#0ca678"/>
+  <rect x="156" y="372" width="200" height="24" rx="12" fill="#cbd5e1"/>
+</svg>

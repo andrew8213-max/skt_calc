@@ -1,0 +1,19 @@
+{
+  "name": "SKT · SKB 유무선 결합 계산기",
+  "short_name": "SK결합계산기",
+  "description": "SKT · SK브로드밴드 현장용 유무선 결합 요금 계산기",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#3b5bdb",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
