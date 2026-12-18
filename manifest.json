@@ -1,19 +1,26 @@
 {
+  "id": "./",
   "name": "부산얼마GO",
   "short_name": "부산얼마GO",
-  "description": "부산얼마GO 통합페이지 - UIT 결합 계산기 및 상담 도구",
-  "start_url": "./index.html",
+  "description": "부산얼마GO 통합 요금계산 및 SK매직 렌탈 안내",
+  "lang": "ko-KR",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f9",
+  "background_color": "#ffffff",
   "theme_color": "#d90429",
-  "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "./elma-go-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./elma-go-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
