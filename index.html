@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SKT · SK브로드밴드 유무선 결합 요금 계산기</title>
   <style>
     :root {
@@ -405,7 +405,26 @@
     }
     .toast.show { opacity: 1; }
   </style>
-</head>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./180.png">
+<link rel="icon" href="./192.png">
+<meta name="theme-color" content="#344fc5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="결합요금">
+<style>
+header{gap:8px}header>div:last-child{display:grid;gap:6px}
+#install{color:white;background:#344fc5;border-color:transparent;min-height:34px}
+@media(display-mode:standalone){#install{display:none}}
+.sticky-bar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+dialog{width:min(360px,90vw);background:var(--card);color:var(--text);padding:22px;border:none;border-radius:18px}
+dialog::backdrop{background:#10193380}dialog p{font-size:15px;line-height:1.7}dialog button{width:100%;min-height:40px}
+#offline{font-size:13px;color:var(--warn-text);background:var(--warn-soft);padding:10px;border-radius:10px;margin-bottom:12px}
+</style>
+<script>
+let installOffer;
+window.addEventListener('beforeinstallprompt',event=>{ event.preventDefault();installOffer=event; });
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.error);
+</script></head>
 <body>
   <div class="container">
     <header>
@@ -413,8 +432,10 @@
         <h1>SKT · SKB 유무선 요금 계산기</h1>
         <p>통합요금제 · T플랜 세이브 · 선택약정 · 바로할인 · 결합</p>
       </div>
-      <button class="btn-icon" id="themeBtn" onclick="toggleTheme()">🌙 눈보호</button>
+      <div><button type="button" class="btn-icon" id="install">앱 설치</button><button class="btn-icon" id="themeBtn" onclick="toggleTheme()">🌙 눈보호</button></div>
     </header>
+<div id="offline" hidden>오프라인 상태입니다. 저장된 요금표로 계산하므로 최신 요금은 연결 후 다시 확인하세요.</div>
+<dialog id="how"><strong>결합요금 앱 설치</strong><p id="steps"></p><form method="dialog"><button class="btn-icon">닫기</button></form></dialog>
 
     <!-- 1. 무선 회선 -->
     <div class="card">
@@ -764,7 +785,7 @@
             <span><strong>선택약정 25% 할인</strong> ${l.contract25 ? `(-${fmt(currentPlan.price * 0.25)})` : "(미적용)"}</span>
             <input type="checkbox" ${l.contract25 ? "checked" : ""} onchange="updateLine(${l.id}, 'contract25', this.checked)" />
           </div>
-          <div class="line-discount-bar" id="lineBundleBar_${l.id}">
+          <div class="line-discount-bar">
             <span>이 회선 결합 할인액</span>
             <span id="lineBundle_${l.id}">-0원</span>
           </div>
@@ -828,12 +849,12 @@
           if (tv > 0) tvDiscount = 1100;
 
           const mobileDiscounts = [0, 3500, 7000, 14000, 20000, 24000];
-          mobileBundleDiscount = mobileDiscounts[lines.length] ?? 24000;
+          mobileBundleDiscount = mobileDiscounts[lines.length] || 24000;
         } else {
           // 인터넷 미가입 시: 무선끼리만 요즘가족결합 (2회선 이상부터 적용)
           bundleModeText = lines.length >= 2 ? "무선단독" : "결합미충족";
           const wirelessOnlyDiscounts = [0, 0, 6000, 15000, 20000, 24000];
-          mobileBundleDiscount = wirelessOnlyDiscounts[lines.length] ?? 24000;
+          mobileBundleDiscount = wirelessOnlyDiscounts[lines.length] || 24000;
         }
       } else if (bundleType === "altteul") {
         bundleModeText = "알뜰결합";
@@ -895,13 +916,8 @@
         const p = (PLANS[l.group][l.planIdx] || PLANS[l.group][0]).price;
         const afterContract = l.contract25 ? p * 0.75 : p;
         const finalLine = Math.max(0, afterContract - lineDiscounts[idx]);
-        const elBundleBar = document.getElementById(`lineBundleBar_${l.id}`);
         const elBundle = document.getElementById(`lineBundle_${l.id}`);
         const elFinal = document.getElementById(`lineFinal_${l.id}`);
-
-        if (elBundleBar) {
-          elBundleBar.style.display = mobileBundleDiscount > 0 ? "flex" : "none";
-        }
         if (elBundle) elBundle.textContent = `-${fmt(lineDiscounts[idx])}`;
         if (elFinal) elFinal.textContent = fmt(finalLine);
       });
@@ -979,5 +995,20 @@
     renderLines();
     calculate();
   </script>
-</body>
+<script>
+(()=>{
+const btn=document.querySelector('#install');
+const standalone=matchMedia('(display-mode: standalone)');
+btn.hidden=standalone.matches||!!navigator.standalone;
+window.addEventListener('appinstalled',()=>btn.hidden=true);
+btn.onclick=async()=>{
+ if(installOffer){const offer=installOffer;installOffer=null;try{await offer.prompt();return}catch{}}
+ const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ document.querySelector('#steps').textContent=apple?'Safari에서 이 주소를 열고 공유 → 홈 화면에 추가 → 추가를 선택하세요. 웹 앱으로 열기 옵션이 보이면 켜 주세요.':'Chrome에서 이 주소를 열고 ⋮ 메뉴 → 홈 화면에 추가 → 설치를 선택하세요. PC에서는 주소창의 설치 아이콘을 누르세요. 이미 설치했다면 홈 화면에서 결합요금을 실행하세요.';
+ document.querySelector('#how').showModal();
+};
+function status(){document.querySelector('#offline').hidden=navigator.onLine}
+status();window.addEventListener('offline',status);window.addEventListener('online',status);
+})();
+</script></body>
 </html>
