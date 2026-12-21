@@ -1,14 +1,14 @@
-/* 부산담당 얼마GO! — scoped, network-first PWA, release 20261218-5. */
+/* 부산담당 얼마GO! — scoped, network-first PWA, release 20261221-6. */
 "use strict";
 const SITE_SCOPE = new URL(self.registration.scope);
 const CACHE_PREFIX = "busan-eolma-go::" + SITE_SCOPE.href + "::";
-const RELEASE = "20261218-5";
-const BUILD = 5;
+const RELEASE = "20261221-6";
+const BUILD = 6;
 const CACHE = CACHE_PREFIX + RELEASE;
 const asset = name => new URL(name, SITE_SCOPE).href;
 const INDEX = asset("index.html");
 const VERSION = asset("version.json");
-const ASSETS = [INDEX, asset("manifest.json"), asset("manifest-v5.json"),
+const ASSETS = [INDEX, asset("manifest.json"), asset("manifest-v6.json"),
   asset("elma-go-180.png"), asset("elma-go-192.png"), asset("elma-go-512.png")];
 const canonical = new Map(ASSETS.map(url => [new URL(url).pathname, url]));
 canonical.set(SITE_SCOPE.pathname, INDEX);

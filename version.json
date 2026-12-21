@@ -1,6 +1,6 @@
 {
-  "build": 5,
-  "release": "20261218-5",
+  "build": 6,
+  "release": "20261221-6",
   "name": "부산담당 얼마GO!",
-  "manifest": "manifest-v5.json"
+  "manifest": "manifest-v6.json"
 }
