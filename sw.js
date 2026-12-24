@@ -1,137 +1,111 @@
-/* 부산담당 얼마GO! — scoped, network-first PWA, release 20261223-9. */
+/* 부산담당 얼마GO!  V10부터 요금과 변경 내역은 index.html 하나로 배포합니다. */
 "use strict";
-const SITE_SCOPE = new URL(self.registration.scope);
-const CACHE_PREFIX = "busan-eolma-go::" + SITE_SCOPE.href + "::";
-const RELEASE = "20261223-9";
-const BUILD = 9;
-const CACHE = CACHE_PREFIX + RELEASE;
-const asset = name => new URL(name, SITE_SCOPE).href;
-const INDEX = asset("index.html");
-const VERSION = asset("version.json");
-const ASSETS = [INDEX, asset("manifest.json"), asset("manifest-v9.json"),
-  asset("elma-go-180.png"), asset("elma-go-192.png"), asset("elma-go-512.png")];
-const canonical = new Map(ASSETS.map(url => [new URL(url).pathname, url]));
-canonical.set(SITE_SCOPE.pathname, INDEX);
-
-self.addEventListener("install", event => {
-  // Do not make installing the worker wait for the large integrated document.
-  event.waitUntil(self.skipWaiting());
-});
-self.addEventListener("activate", event => {
-  event.waitUntil((async () => {
-    await self.clients.claim();
-    try {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
-        .map(key => caches.delete(key)));
-    } catch (_) { /* cache access may be unavailable */ }
-  })());
-});
-
-async function network(request, ms = 8000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
-  try { return await fetch(request, {cache:"no-store", signal:controller.signal}); }
-  finally { clearTimeout(timer); }
+const BASE = new URL(self.registration.scope);
+const site = file => new URL(file, BASE).href;
+const PREFIX = "busan-eolma-go::" + BASE.href + "::";
+const CACHE = PREFIX + "html-v10";
+const INDEX = site("index.html");
+const ASSETS = ["manifest.json","manifest-v10.json","elma-go-180.png","elma-go-192.png","elma-go-512.png"].map(site);
+const byPath = new Map(ASSETS.map(key => [new URL(key).pathname,key]));
+const releaseRE = /<meta name="elma-release" content="\d{8}-(\d+)"/;
+const savedBuild = response => Number(response?.headers.get("X-Elma-Build")) || 0;
+self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+async function read(key) {
+  try {return await (await caches.open(CACHE)).match(key);}
+  catch (_) {return undefined;}
 }
-
-// Inspect only the first few KB, never consume the entire 6+ MB HTML before
-// returning it to the browser. Cancellation is intentionally not awaited.
-async function indexRelease(response) {
-  const clone = response.clone();
-  if (!clone.body) return null;
-  const reader = clone.body.getReader();
-  const decoder = new TextDecoder();
-  let head = "", timer;
+function unavailable() {
+  return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>부산담당 얼마GO!</title><main style="font:1rem/1.6 sans-serif;margin:12vh 7%"><h2>부산담당 얼마GO!</h2><p>저장된 버전이 없습니다. 인터넷 연결을 확인한 뒤 다시 열어 주세요.</p><a href="./">다시 열기</a></main></html>',
+    {status:503, headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+}
+let writes=Promise.resolve();
+// 다른 탭에서 뒤늦게 받은 이전 배포본이 최신 저장본을 덮지 않도록 순서대로 저장합니다.
+function savePage(build,bytes,headers) {
+  writes=writes.then(async()=>{
+    const cache=await caches.open(CACHE);
+    const saved=await cache.match(INDEX);
+    if(savedBuild(saved)>=build)return;
+    const meta=new Headers(headers);
+    for(const field of ["Content-Length","Content-Encoding","Transfer-Encoding","Vary","Content-Range"])meta.delete(field);
+    meta.set("Content-Type","text/html; charset=utf-8");
+    meta.set("X-Elma-Build",String(build));
+    await cache.put(INDEX,new Response(bytes,{headers:meta}));
+    // 이전 버전의 오프라인 자료는 새 HTML이 온전히 저장된 뒤에만 정리합니다.
+    const old=(await caches.keys()).filter(k=>k.startsWith(PREFIX)&&/^\d{8}-[1-9]$/.test(k.slice(PREFIX.length)));
+    await Promise.all(old.map(k=>caches.delete(k)));
+  }).catch(()=>{});
+  return writes;
+}
+async function downloadPage(minimum=10) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),12000);
   try {
-    return await Promise.race([(async () => {
-      while (head.length < 8192) {
-        const {done, value} = await reader.read();
-        if (done) break;
-        head += decoder.decode(value.subarray(0,8192), {stream:true});
-        const match = head.match(/<meta name="elma-release" content="([0-9]+)-([0-9]+)"/);
-        if (match) return {release:match[1]+"-"+match[2], build:Number(match[2])};
-      }
-      return null;
-    })(), new Promise(resolve => { timer = setTimeout(() => resolve(null), 4000); })]);
-  } finally {
-    clearTimeout(timer);
-    reader.cancel().catch(() => {});
+    const url=new URL(INDEX);
+    url.searchParams.set("elma_live",String(Date.now()));
+    const net=await fetch(url.href,{cache:"no-store",signal:controller.signal});
+    if(net.status!==200 || (net.url&&new URL(net.url).origin!==BASE.origin)) throw Error("unavailable");
+    const bytes=await net.arrayBuffer();
+    const decoder=new TextDecoder();
+    const head=decoder.decode(bytes.slice(0,1024));
+    const build=Number(releaseRE.exec(head)?.[1]);
+    const tail=decoder.decode(bytes.slice(-256)).trimEnd();
+    if(!Number.isSafeInteger(build)||build<Math.max(minimum,10)||!head.includes('name="elma-format" content="busan-html-1"')||!tail.endsWith("<!-- elma-complete -->")) throw Error("incomplete");
+    const saved=await read(INDEX);
+    if(savedBuild(saved)>=build)return saved;
+    await savePage(build,bytes,net.headers);
+    const now=await read(INDEX);
+    if(savedBuild(now)>=build)return now;
+    // 저장 공간이 부족한 경우에도 온라인 버전은 정상 사용합니다.
+    const headers=new Headers(net.headers);
+    for(const key of ["Content-Encoding","Transfer-Encoding","Content-Length"])headers.delete(key);
+    headers.set("Content-Type","text/html; charset=utf-8");
+    return new Response(bytes,{headers});
+  } finally {clearTimeout(timer);}
+}
+async function page(url) {
+  const saved=await read(INDEX);
+  const requested=Number(url.searchParams.get("elma_update"))||0;
+  // 저장본이 있으면 즉시 실행합니다. 홈에서 HTML 첫 부분을 조회한 뒤 새 버전일 때만 전체를 받습니다.
+  if(saved && savedBuild(saved)>=Math.max(requested,10))return saved;
+  try{return await downloadPage(requested);}
+  catch(_){return (await read(INDEX))||saved||unavailable();}
+}
+async function asset(key) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),5000);
+  try{
+    const res=await fetch(key,{cache:"no-store",signal:controller.signal});
+    if(res.status!==200)throw Error("missing");
+    if(key.endsWith(".json")){
+      const m=await res.clone().json();
+      if(m.name!=="부산담당 얼마GO!" || m.short_name!==m.name || m.id!=="./" || m.start_url!=="./")throw Error("manifest");
+    }else if(!/image\/png/i.test(res.headers.get("Content-Type")||""))throw Error("icon");
+    try{await (await caches.open(CACHE)).put(key,res.clone());}catch(_){}
+    return res;
+  }catch(_){return (await read(key))||new Response("",{status:503});}
+  finally{clearTimeout(timer);}
+}
+self.addEventListener("fetch",event=>{
+  const req=event.request,url=new URL(req.url);
+  if(req.method!=="GET"||url.origin!==BASE.origin)return;
+  // 버전 확인에는 로컬 사본을 사용하지 않습니다. version.json은 V9 호환용입니다.
+  if(url.searchParams.has("elma_probe")||req.headers.has("Range")||url.pathname===new URL(site("version.json")).pathname)return;
+  if(url.pathname===BASE.pathname||url.pathname===new URL(INDEX).pathname){
+    event.respondWith(page(url));return;
   }
-}
-function unavailable(index = false) {
-  const text = index
-    ? '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>부산담당 얼마GO!</title><body style="font:16px system-ui;margin:32px;line-height:1.7"><h2>부산담당 얼마GO!</h2><p>최신 앱을 불러오지 못했습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요.</p><button style="padding:12px" onclick="location.reload()">다시 열기</button></body></html>'
-    : "최신 파일을 불러오지 못했습니다.";
-  return new Response(text,{status:503,headers:{"Content-Type":index?"text/html; charset=utf-8":"text/plain; charset=utf-8","Cache-Control":"no-store"}});
-}
-async function cached(key) {
-  try { return await (await caches.open(CACHE)).match(key); }
-  catch (_) { return undefined; }
-}
-async function save(key,response,release) {
-  try {
-    if (key === INDEX && release !== RELEASE) { response.body?.cancel().catch(() => {}); return; }
-    if (key.endsWith(".json")) {
-      const manifest = await response.clone().json();
-      if (manifest.name !== "부산담당 얼마GO!" || manifest.short_name !== manifest.name) { response.body?.cancel().catch(() => {}); return; }
-    }
-    const cache = await caches.open(CACHE);
-    await cache.put(key,response);
-  } catch (_) { /* cache failure must not block app use */ }
-}
-async function serve(request,key) {
-  try {
-    const response = await network(request);
-    if (!response.ok) {
-      const fallback = await cached(key);
-      return {response:fallback || response, job:Promise.resolve()};
-    }
-    let release;
-    if (key === INDEX) {
-      const found = await indexRelease(response);
-      if (!found || found.build < BUILD) {
-        // A previous deployment may still be returned by a distribution cache.
-        response.body?.cancel().catch(() => {});
-        const fallback = await cached(key);
-        return {response:fallback || unavailable(true), job:Promise.resolve()};
-      }
-      release = found.release;
-    }
-    // The caller receives the network response independently of cache writes.
-    const job = key === INDEX && release !== RELEASE ? Promise.resolve() : save(key,response.clone(),release);
-    return {response,job};
-  } catch (_) {
-    return {response:(await cached(key)) || unavailable(key === INDEX),job:Promise.resolve()};
-  }
-}
-self.addEventListener("fetch", event => {
-  const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== SITE_SCOPE.origin) return;
-  if (url.pathname === new URL(VERSION).pathname) {
-    event.respondWith(network(request,5000).catch(() => unavailable()));
-    return;
-  }
-  const key = canonical.get(url.pathname);
-  if (!key) return;
-  const result = serve(request,key);
-  event.respondWith(result.then(value => value.response));
-  event.waitUntil(result.then(value => value.job).catch(() => {}));
+  const key=byPath.get(url.pathname);
+  if(key)event.respondWith(asset(key));
 });
-
-// Only after the page has loaded, warm the current release for offline use.
-// Do not hold activation, navigation, or startup UI on this work.
-let warming = null;
-self.addEventListener("message", event => {
-  if (event.data?.type !== "PRIME_CURRENT" || event.data.release !== RELEASE) return;
-  if (!warming) {
-    warming = Promise.allSettled(ASSETS.map(async key => {
-      if (await cached(key)) return;
-      const {response,job} = await serve(key,key);
-      if (response.body) response.body.cancel().catch(() => {});
-      await job;
-    })).finally(() => { warming = null; });
+let warming=null;
+self.addEventListener("message",event=>{
+  if(event.data?.type!=="PRIME_CURRENT")return;
+  const build=Number(/^\d{8}-(\d+)$/.exec(event.data.release)?.[1]);
+  if(!Number.isSafeInteger(build)||build<10)return;
+  if(!warming){
+    warming=Promise.allSettled([...(ASSETS.map(async key=>{if(!await read(key))await asset(key);})),
+      (async()=>{if(savedBuild(await read(INDEX))<build)await downloadPage(build);})()
+    ]).finally(()=>{warming=null;});
   }
   event.waitUntil(warming);
 });
